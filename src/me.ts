@@ -15,7 +15,8 @@ export const me = {
 
   // Photos or scans of real paintings. Put files in public/art/ and list them, e.g.
   // { src: './art/blue-door.jpg', title: 'Blue door', note: 'Gouache, 2026' }
-  // They fill the "Off the easel" wall, and the network in the hero learns to copy them too.
+  // Pictures from Google Drive need nothing here: scripts/drive.mjs brings them in.
+  // The network on the easel learns to copy paintings from either place.
   paintings: [] as { src: string; title: string; note: string }[],
 
   // Applied AI work and vibe-coded things, e.g.

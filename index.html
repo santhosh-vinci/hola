@@ -133,9 +133,13 @@
 </section>
 
 <section class="room blue" id="work" tabindex="-1" hidden><div class="in"><h2>Things I built</h2><ul id="projects"></ul></div></section>
-<section class="room" id="art" tabindex="-1" hidden><div class="in"><h2>Off the easel</h2><div id="paintings"></div></div></section>
+<section class="room" id="gallery" tabindex="-1" hidden><div class="in"><h2>Off the easel</h2><div class="tools" id="tabs" role="group" aria-label="Sections"></div><div id="hang"></div></div></section>
 </main>
 
+<dialog id="viewer" aria-label="Picture">
+  <img id="viewed" alt="">
+  <div><p><b id="viewed-title"></b> <span id="viewed-note"></span></p><p id="viewed-count"></p><button id="earlier">Back</button><button id="later">Next</button><button id="shut">Close</button></div>
+</dialog>
 <div id="splats" aria-hidden="true"></div>
 <canvas id="wipe" aria-hidden="true" hidden></canvas>
 <script type="module" src="/src/main.ts"></script>

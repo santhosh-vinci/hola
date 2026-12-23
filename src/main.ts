@@ -5,6 +5,7 @@ import '@fontsource-variable/spline-sans-mono/index.css'
 import './style.css'
 import { brushwork } from './brush'
 import { easel } from './easel'
+import { gallery, sections } from './gallery'
 import { me } from './me'
 import { mirror } from './mirror'
 import { records } from './records'
@@ -32,17 +33,11 @@ if (me.projects.length) {
     li.append(h, el('p', p.what)); $('projects').append(li)
   }
 }
-if (me.paintings.length) {
-  for (const p of me.paintings) {
-    const f = el('figure'), c = el('figcaption', p.title)
-    c.append(el('span', p.note))
-    f.append(el('img', '', { src: p.src, alt: p.title, loading: 'lazy' }), c); $('paintings').append(f)
-  }
-}
+gallery()
 for (const l of me.links) $('links').append(el('a', l.label, { href: l.href, rel: 'me' }))
 
-const open = ['studio', 'easel', 'sketches', 'records', 'notebook', 'terminal', ...(me.projects.length ? ['work'] : []), ...(me.paintings.length ? ['art'] : [])]
-const names: Record<string, string> = { work: 'Projects', art: 'Paintings' }
+const open = ['studio', 'easel', 'sketches', 'records', 'notebook', 'terminal', ...(me.projects.length ? ['work'] : []), ...(sections.length ? ['gallery'] : [])]
+const names: Record<string, string> = { work: 'Projects' }
 $('nav').innerHTML = open.map((id) => `<a href="#${id}">${icon(id)}<span>${names[id] ?? id[0].toUpperCase() + id.slice(1)}</span></a>`).join('')
 
 depixel($('logo') as HTMLCanvasElement, still)

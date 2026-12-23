@@ -1,4 +1,4 @@
-import { me } from './me'
+import { paintings } from './gallery'
 import { Net } from './net'
 import { brushOver, dab, H, studies, W, type Study } from './paint'
 
@@ -96,7 +96,7 @@ export function easel(still: boolean) {
 
   // Real paintings come first when there are any; the studies drawn in code stay after them.
   const list: Study[] = [
-    ...me.paintings.map((p) => ({ name: p.title, painted: true, draw: () => {}, src: p.src })),
+    ...paintings.map((p, i) => ({ name: p.title || `Painting ${i + 1}`, painted: true, draw: () => {}, src: p.src })),
     ...studies,
   ]
   const picks = $('picks')

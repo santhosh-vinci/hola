@@ -3,15 +3,13 @@ name: Deploy to GitHub Pages
 on:
   push:
   workflow_dispatch:
-  # While Settings → Pages → Source is "Deploy from a branch", GitHub also publishes the raw source
-  # on every push. Deploying again after it puts the built site back. Once the source is
-  # "GitHub Actions" that workflow no longer runs, and neither does this trigger.
-  workflow_run:
-    workflows: [pages build and deployment]
-    types: [completed]
+  # Looks for new pictures in Google Drive every hour.
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -23,8 +21,9 @@ concurrency:
 jobs:
   deploy:
     # Follows the default branch, whatever it is called.
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -35,10 +34,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The key reaches this one step only.
+      - name: Fetch pictures from Drive
+        run: node scripts/drive.mjs
+        env:
+          GDRIVE_KEY: ${{ secrets.GDRIVE_KEY }}
+          GDRIVE_FOLDER: ${{ secrets.GDRIVE_FOLDER }}
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # While Settings → Pages → Source is "Deploy from a branch", GitHub also publishes the raw
+      # source on every push. Waiting for that first means the built site always lands last.
+      - name: Let GitHub's branch deploy go first
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 36); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" --jq '[.workflow_runs[].status] | unique | join(",")' || true)
+            if [ "$state" = completed ]; then echo "Branch deploy finished."; exit 0; fi
+            if [ -z "$state" ] && [ "$i" -gt 4 ]; then echo "No branch deploy."; exit 0; fi
+            sleep 5
+          done
       - id: deploy
         uses: actions/deploy-pages@v5

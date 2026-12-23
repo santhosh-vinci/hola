@@ -3,6 +3,7 @@
  * The little easel shows the real network's canvas, and the record only spins if I am listening.
  */
 import { HERO, hero } from './sprites'
+import { sections } from './gallery'
 import type { Easel } from './easel'
 
 type Ctx = CanvasRenderingContext2D
@@ -78,6 +79,18 @@ export function studio(easel: Easel, open: (id: string) => void, still: boolean)
       box(c, '#ff6d4d', x + 18, y - 30, 5, 6); box(c, '#ff6d4d', x + 23, y - 28, 1, 3)
     } },
   ]
+  // A framed picture joins the wall once the gallery has something in it. It is the newest one.
+  if (sections.length) {
+    const pic = new Image()
+    pic.src = sections[0].pictures[0].small
+    things.push({ id: 'gallery', label: 'Gallery', w: 38, h: 30, x: 0, y: 0, draw(c, x, y) {
+      box(c, '#14164a55', x - 17, y - 28, 38, 30); box(c, '#ffcb3d', x - 19, y - 30, 38, 30); box(c, '#c98a1d', x - 17, y - 28, 34, 26); box(c, '#fff', x - 16, y - 27, 32, 24)
+      if (!pic.complete || !pic.naturalWidth) return
+      const k = Math.max(32 / pic.naturalWidth, 24 / pic.naturalHeight), w = 32 / k, h = 24 / k
+      c.imageSmoothingEnabled = true; c.drawImage(pic, (pic.naturalWidth - w) / 2, (pic.naturalHeight - h) / 2, w, h, Math.round(x) - 16, Math.round(y) - 27, 32, 24); c.imageSmoothingEnabled = false
+    } })
+  }
+  const onWall = (id: string) => id === 'sketches' || id === 'gallery'
   const thing = (id: string) => things.find((t) => t.id === id)!
 
   for (const t of things) {
@@ -107,9 +120,11 @@ export function studio(easel: Easel, open: (id: string) => void, still: boolean)
     if (tall) {
       set('sketches', W * 0.27, F - 57); set('terminal', W * 0.26, F + 10); set('records', W * 0.76, F + 10)
       set('easel', W * 0.27, H * 0.9); set('notebook', W * 0.75, H * 0.88)
+      if (sections.length) set('gallery', W * 0.75, F - 60)
     } else {
       set('sketches', W * 0.12, F - 34); set('easel', W * 0.33, F + 22); set('records', W * 0.525, F + 9)
       set('notebook', W * 0.71, F + 22); set('terminal', W * 0.895, F + 9)
+      if (sections.length) set('gallery', W * 0.72, F - 42)
     }
     things.forEach((t, i) => {
       Object.assign((holder.children[i] as HTMLElement).style, {
@@ -135,7 +150,20 @@ export function studio(easel: Easel, open: (id: string) => void, still: boolean)
     box(c, floor, 0, F, W, H - F)
     for (let y = F, i = 0; y < H; y += 7 + i, i++) { box(c, gap, 0, y, W, 1); for (let x = (i * 37) % 61; x < W; x += 61) box(c, gap, x, y, 1, 7 + i) }
 
-    // The window keeps the visitor's own hours.
+    // On a phone the gallery hangs where the window would be.
+    if (!(tall && sections.length)) sill(t, mood, tall)
+
+    // Rug, spilled paint, and a plant that leans about.
+    const rx = W * 0.5, ry = tall ? H * 0.78 : F + 30
+    for (let i = -7; i <= 7; i++) { const w = Math.round(Math.sqrt(1 - (i / 7.6) ** 2) * (tall ? 40 : 56)); box(c, Math.abs(i) > 5 ? '#ffcb3d' : Math.abs(i) % 4 === 2 ? '#ff9db4' : '#fff4e4', rx - w, ry + i, w * 2, 1) }
+    ;[[0.41, 0.8, '#2334c4'], [0.44, 0.86, '#ffcb3d'], [0.24, 0.92, '#ff4d6d'], [0.62, 0.93, '#2334c4'], [0.93, 0.9, '#ffcb3d']].forEach(([a, b, f]) => { const x = W * (a as number), y = F + (H - F) * (b as number); box(c, f as string, x, y, 5, 2); box(c, f as string, x + 1, y - 1, 3, 4); box(c, f as string, x + 7, y + 1, 1, 1) })
+    const px = tall ? W * 0.5 : W * 0.795, py = F + 5, sway = still ? 0 : Math.round(Math.sin(t * 1.3))
+    ;[[-7, -22], [-3, -28], [3, -27], [7, -20], [0, -24]].forEach(([a, b], i) => { line(c, i % 2 ? '#3f6f35' : '#5b8c3a', px, py - 9, px + a + sway, py + b, 3) })
+    box(c, '#ff6d4d', px - 5, py - 10, 12, 10); box(c, '#c9482f', px - 5, py - 10, 12, 2)
+  }
+
+  /** The window keeps the visitor's own hours. */
+  function sill(t: number, mood: string | undefined, tall: boolean) {
     const hour = new Date().getHours(), night = mood === 'midnight' || hour < 6 || hour >= 19, dusk = !night && (mood === 'sunset' || hour < 8 || hour >= 17)
     const wx = Math.round(tall ? W * 0.75 : W * 0.525) - 24, wy = Math.round(tall ? F - 100 : Math.max(5, F - 86)), sky = night ? ['#0f1346', '#26307f'] : dusk ? ['#f28fa0', '#ffd27a'] : ['#7cc4ff', '#c9e9ff']
     box(c, INK, wx - 1, wy - 1, 50, 32); box(c, PALE, wx, wy, 48, 30)
@@ -146,14 +174,6 @@ export function studio(easel: Easel, open: (id: string) => void, still: boolean)
     ;[7, 11, 5, 9, 13, 6, 10].forEach((h, i) => { box(c, night ? '#0a0c30' : '#5b6fc4', wx + i * 7, wy + 29 - h, 6, h); if (night) box(c, '#ffcb3d', wx + i * 7 + 2, wy + 31 - h, 1, 1) })
     c.restore()
     box(c, PALE, wx + 23, wy, 2, 30); box(c, '#dfc9b0', wx - 2, wy + 30, 52, 2)
-
-    // Rug, spilled paint, and a plant that leans about.
-    const rx = W * 0.5, ry = tall ? H * 0.78 : F + 30
-    for (let i = -7; i <= 7; i++) { const w = Math.round(Math.sqrt(1 - (i / 7.6) ** 2) * (tall ? 40 : 56)); box(c, Math.abs(i) > 5 ? '#ffcb3d' : Math.abs(i) % 4 === 2 ? '#ff9db4' : '#fff4e4', rx - w, ry + i, w * 2, 1) }
-    ;[[0.41, 0.8, '#2334c4'], [0.44, 0.86, '#ffcb3d'], [0.24, 0.92, '#ff4d6d'], [0.62, 0.93, '#2334c4'], [0.93, 0.9, '#ffcb3d']].forEach(([a, b, f]) => { const x = W * (a as number), y = F + (H - F) * (b as number); box(c, f as string, x, y, 5, 2); box(c, f as string, x + 1, y - 1, 3, 4); box(c, f as string, x + 7, y + 1, 1, 1) })
-    const px = tall ? W * 0.5 : W * 0.795, py = F + 5, sway = still ? 0 : Math.round(Math.sin(t * 1.3))
-    ;[[-7, -22], [-3, -28], [3, -27], [7, -20], [0, -24]].forEach(([a, b], i) => { line(c, i % 2 ? '#3f6f35' : '#5b8c3a', px, py - 9, px + a + sway, py + b, 3) })
-    box(c, '#ff6d4d', px - 5, py - 10, 12, 10); box(c, '#c9482f', px - 5, py - 10, 12, 2)
   }
 
   function person(t: number, moving: boolean) {
@@ -173,13 +193,13 @@ export function studio(easel: Easel, open: (id: string) => void, still: boolean)
     c.imageSmoothingEnabled = false
     room(t)
     const dx = me.to - me.x, dy = me.ty - me.y, moving = Math.hypot(dx, dy) > 1.5
-    const order = [...things.filter((x) => x.id !== 'sketches').map((x) => ({ y: x.y, go: () => one(x, t) })), { y: me.y, go: () => person(t, moving) }].sort((a, b) => a.y - b.y)
-    one(thing('sketches'), t)
+    const order = [...things.filter((x) => !onWall(x.id)).map((x) => ({ y: x.y, go: () => one(x, t) })), { y: me.y, go: () => person(t, moving) }].sort((a, b) => a.y - b.y)
+    things.filter((x) => onWall(x.id)).forEach((x) => one(x, t))
     order.forEach((o) => o.go())
   }
   function one(x: Thing, t: number) {
     const up = hot === x.id && !still ? Math.round(Math.abs(Math.sin(t * 7)) * 2) : 0
-    if (x.id !== 'sketches') box(c, '#14164a33', x.x - x.w / 2 + 2, x.y - 1, x.w - 2, 3)
+    if (!onWall(x.id)) box(c, '#14164a33', x.x - x.w / 2 + 2, x.y - 1, x.w - 2, 3)
     x.draw(c, x.x, x.y - up, t)
   }
 

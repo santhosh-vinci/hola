@@ -22,6 +22,14 @@ Everything personal is in `src/me.ts`:
 
 The logo is `public/logo.png`. Colours are the variables at the top of `src/style.css`.
 
+## Pictures from Google Drive
+
+`scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds a Gallery room. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order.
+
+Two repository secrets turn it on: `GDRIVE_KEY` (the service account's JSON key file, whole) and `GDRIVE_FOLDER` (the folder's link). Without them the site builds with no gallery. Never commit the key. The run logs are public, so the script prints counts only.
+
+GitHub pauses scheduled runs after 60 days without a commit; the Actions tab has a button to turn them back on.
+
 ## Run
 
 ```sh
@@ -34,4 +42,4 @@ The idea of a playful personal page came from [kishore280/home](https://github.c
 
 ## Hosting
 
-`.github/workflows/pages.yml` builds and deploys to GitHub Pages on every push to the default branch. It needs one setting, once: **Settings → Pages → Source → GitHub Actions**.
+`.github/workflows/pages.yml` builds and deploys to GitHub Pages. Best setting: **Settings → Pages → Source → GitHub Actions**. With "Deploy from a branch" GitHub also publishes the raw source on each push, so the workflow waits for that and deploys after it.
