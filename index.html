@@ -4,22 +4,41 @@
 <meta charset="utf-8">
 <title>Santhosh</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Santhosh, AI/ML engineer who paints now and then. A neural network learns to copy a painting while you watch.">
+<meta name="description" content="Santhosh, AI/ML engineer who paints now and then. Walk around a pixel studio where a neural network is learning to paint.">
 <meta property="og:title" content="Santhosh, AI/ML engineer who paints now and then">
-<meta property="og:description" content="Paint on my canvas and watch a small neural network try to copy it.">
-<meta name="theme-color" content="#2334c4">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta property="og:description" content="Walk around my pixel studio. There is a neural network on the easel, learning to paint.">
+<meta property="og:image" content="https://santhosh-vinci.github.io/hola/logo.png">
+<meta name="theme-color" content="#14164a">
+<link rel="icon" href="./favicon.png" type="image/png">
 </head>
 <body>
-<a class="skip" href="#sketches">Skip the easel</a>
-<div id="splats" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#studio"><canvas id="logo" width="120" height="120" aria-hidden="true"></canvas><span>santhosh</span></a>
+  <nav id="nav" aria-label="Rooms"></nav>
+</header>
+<svg class="drips" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path id="drips"/></svg>
 
-<header class="band blue" id="easel">
+<main>
+<section id="studio" tabindex="-1">
+  <div id="stage"><canvas id="room" role="img" aria-label="A pixel-art studio with a wall of sketches, an easel, a record player, a notebook and a computer. A small bearded man in glasses wanders around it."></canvas><div id="hotspots" role="group" aria-label="Things in the studio"></div></div>
+  <div class="say">
+    <canvas id="portrait" width="240" height="240" role="img" aria-label="Santhosh’s logo: a bearded man with round glasses"></canvas>
+    <div>
+      <h1>Hi, I’m Santhosh</h1>
+      <p class="sr">I’m an AI/ML engineer. I build applied AI for work, vibe code for fun, fill pages with small sketches, and paint now and then.</p>
+      <p id="line" aria-hidden="true"></p>
+      <p id="links"></p>
+    </div>
+    <button id="next" aria-label="Next line">Next</button>
+  </div>
+</section>
+
+<section class="room blue" id="easel" tabindex="-1" hidden>
   <svg class="sweep" id="sweep" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <nav aria-label="Sections"><a href="#easel">Easel</a><a href="#sketches">Sketches</a><a href="#records">Records</a><a href="#notebook">Notebook</a><a href="#terminal">Terminal</a></nav>
-  <div class="intro">
-    <h1>Hi, I’m Santhosh. I’m teaching a neural network to paint.</h1>
-    <p>I’m an AI/ML engineer. I build applied AI for work, vibe code for fun, fill pages with small sketches, and paint now and then. This page does a bit of all four.</p>
+  <div class="in">
+  <div class="split">
+    <h2>A neural network, learning to paint</h2>
+    <p>About 3,600 weights, training from zero in your browser. It never sees the whole picture, only random points, and guesses a colour for each.</p>
   </div>
   <div class="pair">
     <figure>
@@ -35,12 +54,11 @@
       <div class="tools"><button id="pause">Pause</button><button id="forget">Make it forget</button></div>
     </figure>
   </div>
-  <p class="small">About 3,600 weights, training from zero in your browser. It never sees the whole picture, only random points, and guesses a colour for each.</p>
-</header>
-<svg class="drips" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path id="drips"/></svg>
+  </div>
+</section>
 
-<main>
-<section class="band" id="sketches">
+<section class="room" id="sketches" tabindex="-1" hidden>
+  <div class="in">
   <div class="split">
     <h2>Small sketches, adjustable temperature</h2>
     <div class="dial">
@@ -50,13 +68,11 @@
     </div>
   </div>
   <div id="wall"></div>
+  </div>
 </section>
 
-<section class="band" id="work" hidden><h2>Things I built</h2><ul id="projects"></ul></section>
-<section class="band" id="art" hidden><h2>Off the easel</h2><div id="paintings"></div></section>
-
-<section class="band rose" id="records">
-  <div class="deck">
+<section class="room rose" id="records" tabindex="-1" hidden>
+  <div class="in deck">
     <svg id="turntable" viewBox="0 0 520 400" aria-hidden="true">
       <defs><clipPath id="label"><circle cx="205" cy="200" r="58"/></clipPath></defs>
       <rect class="shade" x="22" y="26" width="490" height="368" rx="22"/>
@@ -84,8 +100,8 @@
   </div>
 </section>
 
-<section class="band yellow" id="notebook">
-  <div class="book">
+<section class="room yellow" id="notebook" tabindex="-1" hidden>
+  <div class="in book">
     <div class="side">
       <h2>The notebook is backwards</h2>
       <p>Leonardo wrote his notes in mirror script. My username ends in “vinci”, so I felt some pressure. Move the glass over the page to read them.</p>
@@ -100,29 +116,28 @@
   </div>
 </section>
 
-<section class="band red" id="terminal">
-  <div class="split">
-    <h2>There’s a terminal in the studio</h2>
-    <p>Run a command, or describe a mood and it restyles the page you’re on. No model behind the moods, only a list of words and a lot of confidence.</p>
-  </div>
+<section class="room red" id="terminal" tabindex="-1" hidden>
+  <div class="in">
+  <h2 class="sr">Terminal</h2>
   <div class="term" id="term">
     <div class="bar"><i></i><i></i><i></i><span>you@studio</span></div>
     <div class="screen" id="screen">
       <canvas id="banner" role="img" aria-label="santhosh, in ASCII characters"></canvas>
-      <p class="dim">Powered by 3,643 weights, some CSS and leftover paint. Type help to look around.</p>
+      <p class="dim">Powered by 3,643 weights, some CSS and leftover paint. Type help, or describe a mood and the site restyles itself.</p>
       <div id="log" role="log"></div>
       <form id="term-form"><label for="ask">you@studio ~ %</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="go"></form>
     </div>
   </div>
   <div class="tools" id="chips" role="group" aria-label="Commands to try"></div>
+  </div>
 </section>
+
+<section class="room blue" id="work" tabindex="-1" hidden><div class="in"><h2>Things I built</h2><ul id="projects"></ul></div></section>
+<section class="room" id="art" tabindex="-1" hidden><div class="in"><h2>Off the easel</h2><div id="paintings"></div></div></section>
 </main>
 
-<footer class="band blue">
-  <h2>Come and paint something</h2>
-  <p id="links"></p>
-  <svg id="sign" viewBox="0 0 1200 200" aria-hidden="true"></svg>
-</footer>
+<div id="splats" aria-hidden="true"></div>
+<canvas id="wipe" aria-hidden="true" hidden></canvas>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

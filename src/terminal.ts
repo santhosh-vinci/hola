@@ -3,9 +3,9 @@ import type { Easel } from './easel'
 import { me } from './me'
 import { vibes } from './vibe'
 
-type Kit = { easel: Easel; setTemp: (t: number) => void; records: () => string[]; still: boolean }
+type Kit = { easel: Easel; setTemp: (t: number) => void; records: () => string[]; still: boolean; rooms: string[]; enter: (id: string) => void }
 
-export function terminal({ easel, setTemp, records, still }: Kit) {
+export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) {
   const $ = (id: string) => document.getElementById(id)!
   const log = $('log'), input = $('ask') as HTMLInputElement, form = $('term-form') as HTMLFormElement
   const mood = vibes(setTemp)
@@ -39,6 +39,12 @@ export function terminal({ easel, setTemp, records, still }: Kit) {
       return [c, caption]
     } },
     listening: { help: 'what is on the turntable', run: () => lines(...records()) },
+    cd: { help: `walk to a room: ${rooms.filter((r) => r !== 'terminal').join(', ')}`, run: (a) => {
+      const to = ['', '~', '..'].includes(a) ? 'studio' : a.toLowerCase()
+      if (!rooms.includes(to)) return lines(`No such room: ${a}`)
+      enter(to)
+      return lines(`Walking to ${to}…`)
+    } },
     paint: { help: `hang a picture: ${easel.names.map((_, i) => i + 1).join(', ')}`, run: (a) => {
       const i = Number(a) - 1
       if (!easel.names[i]) return easel.names.map((n, k) => line(`paint ${k + 1}   ${n}`))
@@ -55,9 +61,9 @@ export function terminal({ easel, setTemp, records, still }: Kit) {
     notes: { help: 'the notebook, the right way round', run: () => lines(...me.notes) },
     vibe: { help: 'restyle the page: midnight, sunset, spill, drip, mess, calm', run: (a) => (a ? vibe(a) : lines('Tell me a mood, like: vibe midnight')) },
     clear: { help: 'wipe the screen', run: () => [] },
-    ls: { run: () => lines('easel  sketches  records  notebook  brushes_i_should_wash') },
+    ls: { run: () => lines(`${rooms.join('  ')}  brushes_i_should_wash`) },
     sudo: { run: () => lines('You are not on the list of people allowed to touch the wet paint.') },
-    exit: { run: () => lines('There is no exit. There is only another coat.') },
+    exit: { run: () => { enter('studio'); return lines('Back to the studio.') } },
   }
 
   function run(raw: string) {

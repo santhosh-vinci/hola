@@ -94,8 +94,7 @@ export function sketchbook(still: boolean) {
     const T = temp(), k = T < 0.35 ? 0 : T < 1.2 ? 1 : 2
     sketches.forEach((s, i) => (captions[i].textContent = s.says[k]))
     out.textContent = `${T.toFixed(2)}: ${['traced off a ruler', 'me, on a good day', 'hallucinating'][k]}`
-    section.style.setProperty('--bounce', String(Math.min(100, T * 50)))
-    section.style.setProperty('--loose', String(Math.min(100, T * 50)))
+    section.style.setProperty('--shape', (T < 1.2 ? 2 : T * 6).toFixed(1))
     draw()
   }
   slider.oninput = change

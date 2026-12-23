@@ -19,7 +19,7 @@ export function easel(still: boolean) {
 
   let net = new Net(), lesson: ImageData, losses: number[] = [], avg = 0
   let fresh = 0 // steps since the picture last changed
-  let running = !still, seen = true, frame = 0
+  let running = !still, seen = false, frame = 0
 
   const look = () => { sm.drawImage(teacher, 0, 0, 160, 120); lesson = sm.getImageData(0, 0, 160, 120); fresh = 0 }
 
@@ -167,8 +167,6 @@ export function easel(still: boolean) {
   pause.onclick = () => { fresh = 0; setRunning(!running) }
   pause.hidden = still
   $('forget').onclick = forget
-  const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() })
-  watch.observe(student)
   document.addEventListener('visibilitychange', wake)
 
   look()
@@ -180,6 +178,8 @@ export function easel(still: boolean) {
     names: list.map((l) => l.name),
     hang: (i: number) => void hang(i),
     forget,
+    /** Learns only while someone can see it: in the studio or at the easel. */
+    watch: (on: boolean) => { seen = on; wake() },
     status: () => !net.steps ? 'picking up a brush' : `step ${net.steps.toLocaleString('en')}, loss ${avg.toFixed(4)}, ${still || !running ? 'resting' : 'learning'}`,
   }
 }
