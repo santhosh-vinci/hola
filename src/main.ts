@@ -3,6 +3,7 @@ import '@fontsource-variable/instrument-sans/index.css'
 import '@fontsource-variable/shantell-sans/wght.css'
 import '@fontsource-variable/spline-sans-mono/index.css'
 import './style.css'
+import { chase } from './chase'
 import { easel } from './easel'
 import { gallery, sections } from './gallery'
 import { me } from './me'
@@ -37,6 +38,7 @@ notebook()
 terminal({ easel: art, setTemp, records: listening, still, rooms: stops.map((s) => s[0]), enter: (id) => $(id).scrollIntoView() })
 weights(art)
 walker(stops)
+chase()
 arrivals()
 start()
 // The page grows once pictures are hung, so a link to a section is followed again here.
