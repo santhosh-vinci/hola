@@ -3,6 +3,12 @@ name: Deploy to GitHub Pages
 on:
   push:
   workflow_dispatch:
+  # While Settings → Pages → Source is "Deploy from a branch", GitHub also publishes the raw source
+  # on every push. Deploying again after it puts the built site back. Once the source is
+  # "GitHub Actions" that workflow no longer runs, and neither does this trigger.
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
 
 permissions:
   contents: read
