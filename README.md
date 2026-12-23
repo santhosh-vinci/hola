@@ -28,3 +28,7 @@ npm run build   # static site in dist/, works on any static host
 ```
 
 The idea of a playful personal page came from [kishore280/home](https://github.com/kishore280/home). The code and design here are new.
+
+## Hosting
+
+`.github/workflows/pages.yml` builds and deploys to GitHub Pages on every push to the default branch. It needs one setting, once: **Settings → Pages → Source → GitHub Actions**.
