@@ -27,7 +27,7 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
   const commands: Record<string, Command> = {
     help: { help: 'this list', run: () => [table(Object.entries(commands).flatMap(([k, c]): [string, string][] => (c.help ? [[k, c.help]] : [])))] },
     whoami: { help: 'who works here', run: () => [table([
-      ['name', 'Santhosh'], ['day job', 'AI/ML engineer, applied AI'], ['after hours', 'vibe coding, small sketches, some painting'], ['student', easel.status()],
+      ['name', 'Santhosh Ramasubramanian'], ['day job', 'AI/ML engineer, applied AI'], ['after hours', 'vibe coding, small sketches, some painting'], ['student', easel.status()],
     ])] },
     ascii: { help: 'watch the network paint, in characters', run: () => {
       const c = document.createElement('canvas')
@@ -102,6 +102,6 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
     b.type = 'button'; b.textContent = c; b.onclick = () => run(c)
     $('chips').append(b)
   }
-  banner($('banner') as HTMLCanvasElement, 'santhosh', still)
+  banner($('banner') as HTMLCanvasElement, 'sandy', still)
   run('whoami')
 }
