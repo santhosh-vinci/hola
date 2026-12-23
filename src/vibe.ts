@@ -1,9 +1,8 @@
-/** "Vibe code this page": no model behind it, only a list of words and some CSS variables. */
+/** The terminal's moods: no model behind it, only a list of words and some CSS variables. */
 type Vibe = { chip: string; words: RegExp; diff: string[]; run: () => void }
 
-export function vibe(setTemp: (t: number) => void, still: boolean) {
-  const root = document.documentElement, log = document.getElementById('log')!, chips = document.getElementById('chips')!
-  const input = document.getElementById('ask') as HTMLInputElement, form = document.getElementById('vibe-form') as HTMLFormElement
+export function vibes(setTemp: (t: number) => void) {
+  const root = document.documentElement
   const splats = document.getElementById('splats')!
 
   function splat() {
@@ -22,7 +21,7 @@ export function vibe(setTemp: (t: number) => void, still: boolean) {
   }
 
   const theme = (name: string) => { root.dataset.vibe = name }
-  const vibes: Vibe[] = [
+  const list: Vibe[] = [
     { chip: 'make it midnight', words: /night|dark|moon|late/, diff: ['- --paper: white', '+ --paper: 2 am'], run: () => theme('midnight') },
     { chip: 'more sunset', words: /sunset|warm|pink|beach|summer/, diff: ['- --blue: ultramarine', '+ --blue: that one evening'], run: () => theme('sunset') },
     { chip: 'spill some paint', words: /spill|splat|splash|paint|colou?r/, diff: ['+ 9 accidents', '+ // TODO: clean the floor'], run: splat },
@@ -38,27 +37,15 @@ export function vibe(setTemp: (t: number) => void, still: boolean) {
     setTemp(0.7)
   }
 
-  function say(ask: string, reply: string, diff: string[]) {
-    const li = document.createElement('li'), q = document.createElement('p'), pre = document.createElement('pre'), r = document.createElement('p')
-    q.textContent = ask; r.textContent = reply
-    for (const l of diff) { const s = document.createElement('span'); s.className = l[0] === '+' ? 'add' : 'del'; s.textContent = l; pre.append(s) }
-    li.append(q, pre, r); log.prepend(li)
-    while (log.children.length > 3) log.lastChild!.remove()
-  }
   const sure = ['Looks good to me. I did not run it.', 'Done. All tests I did not write are passing.', 'Fixed. Please do not scroll up.', 'Works on my canvas.']
   let n = 0
-  function ask(text: string) {
-    const hit = vibes.find((v) => v.words.test(text.toLowerCase()))
-    const v = hit ?? vibes[(Math.random() * (vibes.length - 1)) | 0]
-    v.run()
-    say(text, hit ? sure[n++ % sure.length] : `I did not understand that, so I confidently did “${v.chip}”.`, v.diff)
+  return {
+    knows: (text: string) => list.some((v) => v.words.test(text.toLowerCase())),
+    ask(text: string) {
+      const hit = list.find((v) => v.words.test(text.toLowerCase()))
+      const v = hit ?? list[(Math.random() * (list.length - 1)) | 0]
+      v.run()
+      return { diff: v.diff, reply: hit ? sure[n++ % sure.length] : `I did not understand that, so I confidently did “${v.chip}”.` }
+    },
   }
-  for (const v of vibes) {
-    const b = document.createElement('button')
-    b.type = 'button'; b.textContent = v.chip; b.onclick = () => ask(v.chip)
-    chips.append(b)
-  }
-  form.onsubmit = (e) => { e.preventDefault(); const t = input.value.trim(); if (t) ask(t); input.value = '' }
-  if (still) root.classList.add('still')
-  say('make the whole page feel like my desk', sure[0], ['- 14 identical cards', '+ paint', '+ one opinionated neural network'])
 }

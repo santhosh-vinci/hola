@@ -175,4 +175,12 @@ export function easel(still: boolean) {
   s.fillStyle = '#8d8a92'; s.fillRect(0, 0, W, H)
   if (!still) paintSome(500)
   void hang(0)
+  return {
+    student,
+    names: list.map((l) => l.name),
+    hang: (i: number) => void hang(i),
+    forget,
+    status: () => !net.steps ? 'picking up a brush' : `step ${net.steps.toLocaleString('en')}, loss ${avg.toFixed(4)}, ${still || !running ? 'resting' : 'learning'}`,
+  }
 }
+export type Easel = ReturnType<typeof easel>

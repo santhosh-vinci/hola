@@ -1,11 +1,14 @@
 import '@fontsource-variable/shantell-sans/full.css'
 import '@fontsource-variable/instrument-sans/index.css'
+import '@fontsource-variable/spline-sans-mono/index.css'
 import './style.css'
+import { brushwork } from './brush'
 import { easel } from './easel'
 import { me } from './me'
 import { mirror } from './mirror'
+import { records } from './records'
 import { sketchbook } from './sketches'
-import { vibe } from './vibe'
+import { terminal } from './terminal'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const $ = (id: string) => document.getElementById(id)!
@@ -16,17 +19,7 @@ const el = (tag: string, text = '', props: Record<string, string> = {}) => {
   return e
 }
 
-// Wet paint running off the bottom of the first section.
-{
-  let d = 'M0 0H1200V8', x = 1200
-  const drips = [34, 90, 18, 52, 130, 26, 70, 40, 108, 20, 60, 84, 30, 116, 44, 22, 76, 36, 58, 24]
-  for (const h of drips) {
-    const w = 24, gap = 36
-    d += `C${x - 8} 8 ${x - 6} 14 ${x - 6} 22V${h}C${x - 6} ${h + 16} ${x - w} ${h + 16} ${x - w} ${h}V22C${x - w} 14 ${x - w - 4} 8 ${x - w - gap} 8`
-    x -= w + gap
-  }
-  $('drips').setAttribute('d', d + 'Z')
-}
+brushwork()
 
 if (me.projects.length) {
   $('work').hidden = false
@@ -47,5 +40,5 @@ if (me.paintings.length) {
 for (const l of me.links) $('links').append(el('a', l.label, { href: l.href, rel: 'me' }))
 
 mirror()
-vibe(sketchbook(still), still)
-easel(still)
+const setTemp = sketchbook(still)
+terminal({ easel: easel(still), setTemp, records: records(), still })

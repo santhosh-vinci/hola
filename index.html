@@ -15,7 +15,8 @@
 <div id="splats" aria-hidden="true"></div>
 
 <header class="band blue" id="easel">
-  <nav aria-label="Sections"><a href="#easel">Easel</a><a href="#sketches">Sketches</a><a href="#notebook">Notebook</a><a href="#vibe">Vibe</a></nav>
+  <svg class="sweep" id="sweep" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <nav aria-label="Sections"><a href="#easel">Easel</a><a href="#sketches">Sketches</a><a href="#records">Records</a><a href="#notebook">Notebook</a><a href="#terminal">Terminal</a></nav>
   <div class="intro">
     <h1>Hi, I’m Santhosh. I’m teaching a neural network to paint.</h1>
     <p>I’m an AI/ML engineer. I build applied AI for work, vibe code for fun, fill pages with small sketches, and paint now and then. This page does a bit of all four.</p>
@@ -54,6 +55,35 @@
 <section class="band" id="work" hidden><h2>Things I built</h2><ul id="projects"></ul></section>
 <section class="band" id="art" hidden><h2>Off the easel</h2><div id="paintings"></div></section>
 
+<section class="band rose" id="records">
+  <div class="deck">
+    <svg id="turntable" viewBox="0 0 520 400" aria-hidden="true">
+      <defs><clipPath id="label"><circle cx="205" cy="200" r="58"/></clipPath></defs>
+      <rect class="shade" x="22" y="26" width="490" height="368" rx="22"/>
+      <rect class="body" x="8" y="10" width="490" height="368" rx="22"/>
+      <circle class="platter" cx="205" cy="200" r="172"/>
+      <g id="disc">
+        <circle class="vinyl" cx="205" cy="200" r="160"/>
+        <g class="grooves"><circle cx="205" cy="200" r="146"/><circle cx="205" cy="200" r="130"/><circle cx="205" cy="200" r="116"/><circle cx="205" cy="200" r="100"/><circle cx="205" cy="200" r="84"/></g>
+        <path class="glint" d="M205 200L92 100A151 151 0 0 1 132 68ZM205 200L318 300A151 151 0 0 1 278 332Z"/>
+        <circle class="sticker" cx="205" cy="200" r="58"/>
+        <path class="mark" d="M172 206C184 176 204 232 238 190"/>
+        <image id="cover" x="147" y="142" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#label)"/>
+      </g>
+      <circle class="pin" cx="205" cy="200" r="6"/>
+      <g id="arm"><path d="M436 78L428 246L392 300"/><path class="head" d="M400 288L380 318"/><circle cx="436" cy="78" r="27"/><circle class="pin" cx="436" cy="78" r="8"/></g>
+      <circle class="knob" cx="452" cy="330" r="17"/><path class="tick" d="M452 330L461 319"/>
+    </svg>
+    <div class="playing">
+      <h2 id="song">The turntable is quiet</h2>
+      <p id="artist">When I put something on, it shows up here.</p>
+      <p id="when"></p>
+      <ol id="recent"></ol>
+      <p id="lb"></p>
+    </div>
+  </div>
+</section>
+
 <section class="band yellow" id="notebook">
   <div class="book">
     <div class="side">
@@ -70,23 +100,28 @@
   </div>
 </section>
 
-<section class="band red" id="vibe">
+<section class="band red" id="terminal">
   <div class="split">
-    <div>
-      <h2>Vibe code this page</h2>
-      <p>Tell it what you want and it changes the site you’re on. There’s no model behind this one, only a list of words and a lot of confidence.</p>
-      <form id="vibe-form"><label for="ask">Your prompt</label><div><input id="ask" autocomplete="off" maxlength="80" placeholder="make it feel like 2 am"><button>Ship it</button></div></form>
-      <div class="tools" id="chips"></div>
-    </div>
-    <ol id="log" aria-live="polite"></ol>
+    <h2>There’s a terminal in the studio</h2>
+    <p>Run a command, or describe a mood and it restyles the page you’re on. No model behind the moods, only a list of words and a lot of confidence.</p>
   </div>
+  <div class="term" id="term">
+    <div class="bar"><i></i><i></i><i></i><span>you@studio</span></div>
+    <div class="screen" id="screen">
+      <canvas id="banner" role="img" aria-label="santhosh, in ASCII characters"></canvas>
+      <p class="dim">Powered by 3,643 weights, some CSS and leftover paint. Type help to look around.</p>
+      <div id="log" role="log"></div>
+      <form id="term-form"><label for="ask">you@studio ~ %</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="go"></form>
+    </div>
+  </div>
+  <div class="tools" id="chips" role="group" aria-label="Commands to try"></div>
 </section>
 </main>
 
 <footer class="band blue">
   <h2>Come and paint something</h2>
   <p id="links"></p>
-  <svg viewBox="0 0 600 90" aria-hidden="true"><path d="M8 62C60 8 78 96 126 44S196 20 214 56 268 88 300 40 372 18 392 58 470 74 592 22"/></svg>
+  <svg id="sign" viewBox="0 0 1200 200" aria-hidden="true"></svg>
 </footer>
 <script type="module" src="/src/main.ts"></script>
 </body>

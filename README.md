@@ -5,7 +5,8 @@ Santhosh's corner of the internet: part studio, part training run. Vite and plai
 - **Easel**: a small neural network, written by hand in `src/net.ts`, learns to copy the painting beside it. Visitors can paint on the original and it has to adapt.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.
 - **Notebook**: notes in Leonardo-style mirror writing, read through a glass you move.
-- **Vibe**: type a prompt and the page restyles itself. It is keyword matching, not a model.
+- **Records**: a turntable that shows what is playing, from the public ListenBrainz API. It checks every 45 seconds while the page is open.
+- **Terminal**: an ASCII banner and real commands (`help` lists them). Moods like `vibe midnight` restyle the page by keyword matching, not a model.
 
 ## Make it yours
 
@@ -13,6 +14,7 @@ Everything personal is in `src/me.ts`:
 
 - `paintings`: put images in `public/art/` and list them. They get their own wall, and the network learns to copy them.
 - `projects`: a "Things I built" section appears once there is one.
+- `listenbrainz`: your ListenBrainz username. The turntable stays quiet until it is set.
 - `notes`, `links`: the notebook and the footer.
 
 The introduction is in `index.html`. Colours are the variables at the top of `src/style.css`.
