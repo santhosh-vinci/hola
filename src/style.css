@@ -21,7 +21,7 @@ button:hover{background-size:0 1px;background-position:100% calc(100% - 9px)}
 
 header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px var(--gutter)}
 #logo{display:block;width:52px;height:52px;border-radius:50%}
-#links{display:flex;gap:26px}#links a{padding:10px 0}
+#links{display:flex;gap:clamp(12px,3.5vw,26px)}#links a{white-space:nowrap}@media(max-width:350px){#links{font-size:15px}}#links a{padding:10px 0}
 
 #easel{height:330svh}
 #name{position:absolute;left:0;right:0;top:clamp(70px,10svh,110px);text-align:center;white-space:nowrap;font:800 26vw/.74 var(--display);will-change:transform}
