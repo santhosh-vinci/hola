@@ -1,10 +1,13 @@
 /**
  * Copies pictures from one private Google Drive folder into the site at build time.
- * Each subfolder becomes a section. Needs GDRIVE_KEY (a service account's JSON key) and GDRIVE_FOLDER.
+ * Each subfolder becomes a section. Needs GDRIVE_LOGIN and GDRIVE_FOLDER (see the README).
+ *
+ * There is no stored key. GitHub signs a short-lived token saying which repository is running, and
+ * Google swaps it for an hour of read-only access as the service account the folder is shared with.
  *
  * The logs of a public repository are public, so this prints counts only: no names, IDs or addresses.
  */
-import { createHash, createSign } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
@@ -23,17 +26,23 @@ async function call(url, options, what) {
   }
 }
 
-async function signIn(raw) {
-  let key
-  try { key = JSON.parse(raw) } catch { throw new Problem('GDRIVE_KEY is not valid JSON. Paste the whole key file, from { to }.') }
-  if (!key.client_email || !key.private_key) throw new Problem('GDRIVE_KEY is not a service account key.')
-  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), now = Math.floor(Date.now() / 1000)
-  const aud = 'https://oauth2.googleapis.com/token'
-  const claim = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope: 'https://www.googleapis.com/auth/drive.readonly', aud, iat: now, exp: now + 3600 })}`
-  let signed
-  try { signed = createSign('RSA-SHA256').update(claim).sign(key.private_key, 'base64url') } catch { throw new Problem('The private key in GDRIVE_KEY could not be used. Paste the file again, unchanged.') }
-  const r = await call(aud, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${claim}.${signed}` }) }, 'Signing in to Google')
-  return { authorization: `Bearer ${(await r.json()).access_token}` }
+async function signIn(login) {
+  const provider = login.match(/projects\/\d+\/locations\/global\/workloadIdentityPools\/[\w-]+\/providers\/[\w-]+/)?.[0]
+  const robot = login.match(/[\w-]+@[\w.-]+\.iam\.gserviceaccount\.com/)?.[0]
+  if (!provider || !robot) throw new Problem('GDRIVE_LOGIN is incomplete. Paste the whole line the setup printed.')
+  const { ACTIONS_ID_TOKEN_REQUEST_URL: url, ACTIONS_ID_TOKEN_REQUEST_TOKEN: token } = process.env
+  if (!url || !token) throw new Problem('This only works inside GitHub Actions, with id-token: write.')
+  const audience = `//iam.googleapis.com/${provider}`, scope = 'https://www.googleapis.com/auth/drive.readonly'
+  const json = (body, headers) => ({ method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
+
+  const mine = await (await call(`${url}&audience=${encodeURIComponent(audience)}`, { headers: { authorization: `Bearer ${token}` } }, 'Asking GitHub for a token')).json()
+  const swapped = await (await call('https://sts.googleapis.com/v1/token', json({
+    grantType: 'urn:ietf:params:oauth:grant-type:token-exchange', requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token',
+    subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt', scope: 'https://www.googleapis.com/auth/cloud-platform', audience, subjectToken: mine.value,
+  }), 'Google recognising this repository')).json()
+  const access = await (await call(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${robot}:generateAccessToken`,
+    json({ scope: [scope], lifetime: '3600s' }, { authorization: `Bearer ${swapped.access_token}` }), 'Signing in as the service account')).json()
+  return { authorization: `Bearer ${access.accessToken}` }
 }
 
 async function children(id, headers) {
@@ -80,16 +89,16 @@ async function picture(file, headers) {
 }
 
 async function main() {
-  const { GDRIVE_KEY, GDRIVE_FOLDER } = process.env
+  const { GDRIVE_LOGIN, GDRIVE_FOLDER } = process.env
   await rm(OUT, { recursive: true, force: true })
   await rm(LIST, { force: true })
-  if (!GDRIVE_KEY && !GDRIVE_FOLDER) return console.log('Drive is not set up yet: building without the gallery.')
-  if (!GDRIVE_KEY || !GDRIVE_FOLDER) throw new Problem(`${GDRIVE_KEY ? 'GDRIVE_FOLDER' : 'GDRIVE_KEY'} is missing.`)
+  if (!GDRIVE_LOGIN && !GDRIVE_FOLDER) return console.log('Drive is not set up yet: building without the gallery.')
+  if (!GDRIVE_LOGIN || !GDRIVE_FOLDER) throw new Problem(`${GDRIVE_LOGIN ? 'GDRIVE_FOLDER' : 'GDRIVE_LOGIN'} is missing.`)
   // Accepts the folder's link as well as its bare ID.
   const root = GDRIVE_FOLDER.trim().match(/(?:folders\/|^)([\w-]{10,})/)?.[1]
   if (!root) throw new Problem('GDRIVE_FOLDER is not a Drive folder link or ID.')
 
-  const headers = await signIn(GDRIVE_KEY)
+  const headers = await signIn(GDRIVE_LOGIN)
   try { await call(`https://www.googleapis.com/drive/v3/files/${root}?fields=id&supportsAllDrives=true`, { headers }, 'Opening the folder') } catch (e) {
     throw new Problem(`${e.message} Share the folder with the service account's address as Viewer, and check the Drive API is turned on.`)
   }
