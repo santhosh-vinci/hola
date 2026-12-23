@@ -18,20 +18,17 @@ export function opening(art: Easel) {
     return { s, near: 0 }
   })
   const family = document.createElement('div')
-  family.append(...[...'Ramasubramanian'].map((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.ariaHidden = 'true'; s.style.setProperty('--i', String(8 + i * 0.6)); return s }))
+  family.append(...[...'RAMASUBRAMANIAN'].map((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.ariaHidden = 'true'; s.style.setProperty('--i', String(8 + i * 0.6)); return s }))
   name.append(family)
-  // As wide as the page, whatever the letters measure. The family name lines up with the edges of the first.
-  const wide = (of: Iterable<HTMLElement>) => [...of].reduce((a, s) => a + s.offsetWidth, 0)
+  // As wide as the page, whatever the letters measure. The family name is small, spread from edge to edge of the first.
   const fit = () => {
-    const w = stage.clientWidth, h = stage.clientHeight, all = [...family.children] as HTMLElement[]
-    name.style.fontSize = family.style.fontSize = '100px'
-    const one = wide(letters.map((l) => l.s)), two = wide(all), size = Math.min((94 * w) / one, h * (w > h ? 0.52 : 0.62))
+    const w = stage.clientWidth, h = stage.clientHeight
+    name.style.fontSize = '100px'
+    const one = letters.reduce((a, l) => a + l.s.offsetWidth, 0), size = Math.min((94 * w) / one, h * (w > h ? 0.53 : 0.62))
     name.style.fontSize = `${size}px`
-    const room = (size * one) / 100
-    family.style.fontSize = `${Math.min((100 * room) / two, h * (w > h ? 0.15 : 0.2))}px`
-    family.style.width = `${room}px`
+    family.style.width = `${(size * one) / 100}px`
   }
-  fit(); void document.fonts.load('800 100px "Handjet Variable"', 'Santhosh Ramubin').then(fit)
+  fit(); void document.fonts.load('800 100px "Handjet Variable"', 'Santhosh RAMSUBNI').then(fit)
   addEventListener('resize', fit)
 
   const fly = wires(stage)
@@ -46,11 +43,11 @@ export function opening(art: Easel) {
     art.watch(near)
     if (!near) return
     const open = ease(clamp(p / 0.55)), tall = innerHeight > innerWidth
-    const [top, side, bottom] = tall ? [38, 13, 20] : [66, 34, 7]
+    const [top, side, bottom] = tall ? [37, 13, 20] : [63, 34, 7]
     frame.style.clipPath = `inset(${mix(top, 0, open)}% ${mix(side, 0, open)}% ${mix(bottom, 0, open)}%)`
     frame.style.setProperty('--zoom', String(mix(0.72, 1, open)))
     // Until it opens, the picture sits small and whole-ish behind its window.
-    frame.style.setProperty('--drop', `${mix(tall ? 8 : 29, 0, open)}%`)
+    frame.style.setProperty('--drop', `${mix(tall ? 8 : 27, 0, open)}%`)
     if (art.armed()) cut = 0.5
     at += (cut - at) * 0.13
     frame.style.setProperty('--cut', `${ease(clamp((p - 0.55) / 0.2)) * at * 100}%`)

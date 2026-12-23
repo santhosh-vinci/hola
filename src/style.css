@@ -27,9 +27,9 @@ header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-con
 #name{position:absolute;left:0;right:0;top:clamp(70px,10svh,110px);text-align:center;white-space:nowrap;font:800 26vw/.74 var(--display);will-change:transform}
 #name span{display:inline-block;font-variation-settings:'ELGR' 1,'ELSH' 2;animation:rise 1.3s var(--out) calc(var(--i)*60ms) backwards}
 @keyframes rise{from{translate:0 60%;opacity:0;font-variation-settings:'ELGR' 2,'ELSH' 15}}
-#name div{margin:.16em auto 0;line-height:.74;text-align:left;color:var(--sun)}
+#name div{display:flex;justify-content:space-between;margin:clamp(12px,2.2svh,24px) auto 0;padding:0 .15em;font-size:clamp(20px,2.5vw,44px);line-height:.8;color:var(--sun)}
 #wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-#frame{position:absolute;inset:0;container-type:size;clip-path:inset(66% 34% 7%);z-index:1;animation:unveil 1.5s .5s var(--out) backwards}
+#frame{position:absolute;inset:0;container-type:size;clip-path:inset(63% 34% 7%);z-index:1;animation:unveil 1.5s .5s var(--out) backwards}
 @keyframes unveil{from{opacity:0;translate:0 60px}}
 #frame canvas{position:absolute;left:50%;top:50%;width:max(100cqw,133.34cqh);aspect-ratio:4/3;transform:translate(-50%,calc(-50% + var(--drop,0%))) scale(var(--zoom,1))}
 @media(orientation:portrait){#frame canvas{width:max(100cqw,75cqh);aspect-ratio:3/4}}
@@ -195,7 +195,7 @@ nav{position:fixed;z-index:10;left:0;right:0;bottom:0;height:var(--foot);padding
 #recent li{grid-template-columns:minmax(0,1fr) auto}#recent li>span{display:block}#recent b{display:block}
 #turntable{top:6svh;right:-24vw;width:78vw}#records{padding-top:44svh}
 }
-.still #easel{height:auto;padding-bottom:84px}.still #easel .stage{position:relative;overflow:visible}.still #frame{clip-path:inset(66% 34% 7%);--zoom:.72;--drop:29%}.still #caption{top:100%;bottom:auto;transform:none;padding-bottom:10px}
+.still #easel{height:auto;padding-bottom:84px}.still #easel .stage{position:relative;overflow:visible}.still #frame{clip-path:inset(63% 34% 7%);--zoom:.72;--drop:27%}.still #caption{top:100%;bottom:auto;transform:none;padding-bottom:10px}
 .still #gallery .stage{position:relative}.still #hang{width:100%;overflow-x:auto;padding-bottom:40px}.still #hang h3{flex:none}
 .still .arrives{opacity:1;translate:none;rotate:none!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

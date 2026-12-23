@@ -12,7 +12,7 @@ export function wires(stage: HTMLElement) {
     ({ wire, at, x: -60 - i * 40, y: 0, vx: 0, vy: 0, flying: !still, home: still ? 0 : 0.9 + i * 0.13, phase: i * 1.7, face: i % 3 ? 1 : -1 }))
   const height = (i: number, u: number, t: number) => {
     const [l, r, sag] = WIRES[i], n = hum[i], d = t - n.since
-    return (l - (h > w ? 0.12 : -0.125) + (r - l) * u + sag * 4 * u * (1 - u)) * h + n.a * Math.exp(-d * 2.6) * Math.sin(d * 38) * Math.sin(u * Math.PI * 3) + (still ? 0 : Math.sin(t * 0.9 + i + u * 3) * 1.5)
+    return (l - (h > w ? 0.13 : -0.09) + (r - l) * u + sag * 4 * u * (1 - u)) * h + n.a * Math.exp(-d * 2.6) * Math.sin(d * 38) * Math.sin(u * Math.PI * 3) + (still ? 0 : Math.sin(t * 0.9 + i + u * 3) * 1.5)
   }
   const size = () => {
     const d = Math.min(2, devicePixelRatio || 1)
