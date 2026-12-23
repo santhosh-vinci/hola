@@ -1,7 +1,8 @@
+import { niceDay } from './calendar'
 import { me } from './me'
 import { clamp, onScroll, still } from './scroll'
 
-export type Picture = { src: string; small: string; w?: number; h?: number; title: string; note: string }
+export type Picture = { src: string; small: string; w?: number; h?: number; title: string; note: string; day?: string }
 export type Section = { name: string; pictures: Picture[] }
 
 // Written by scripts/drive.mjs during the deploy; absent on a machine without the Drive key.
@@ -14,7 +15,10 @@ export const sections: Section[] = [
 export const paintings = sections.filter((s) => /paint/i.test(s.name)).flatMap((s) => s.pictures).slice(0, 4)
 
 type Hung = { b: HTMLElement; x: number; w: number }
-const everything = sections.flatMap((s) => s.pictures.map((p) => ({ ...p, alt: p.title || `${s.name}, untitled` })))
+export const everything = sections.flatMap((s) => s.pictures.map((p) => ({ ...p, alt: p.title || `${s.name}, untitled` })))
+
+/** Opens one in the viewer, by its place in `everything`. */
+export let openPicture = (_: number) => {}
 
 /** Pictures pegged to one long wire. Scrolling pulls it past, and they swing. */
 export function gallery() {
@@ -33,7 +37,7 @@ export function gallery() {
       if (p.w && p.h) { pic.width = p.w; pic.height = p.h; b.style.setProperty('--ratio', String(p.w / p.h)) }
       b.append(pic)
       if (p.title) { const t = document.createElement('span'); t.textContent = p.title; b.append(t) }
-      b.onclick = () => { look(i); box.showModal() }
+      b.onclick = () => openPicture(i)
       hang.append(b)
     }
   }
@@ -75,9 +79,10 @@ export function gallery() {
     img.src = p.src; img.alt = p.alt
     $('viewed-title').textContent = p.title
     $('viewed-note').textContent = p.note
-    $('viewed-count').textContent = `${at + 1} of ${everything.length}`
+    $('viewed-count').textContent = `${p.day ? `${niceDay(p.day)}, ` : ''}${at + 1} of ${everything.length}`
     $('earlier').hidden = $('later').hidden = everything.length < 2
   }
+  openPicture = (i) => { look(i); box.showModal() }
   $('earlier').onclick = () => look(at - 1)
   $('later').onclick = () => look(at + 1)
   $('shut').onclick = () => box.close()

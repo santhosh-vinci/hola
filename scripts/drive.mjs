@@ -51,7 +51,7 @@ async function children(id, headers) {
   do {
     const q = new URLSearchParams({
       q: `'${id}' in parents and trashed = false`, pageSize: '1000', orderBy: 'createdTime desc', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true',
-      fields: 'nextPageToken,files(id,name,mimeType,description,md5Checksum,size,thumbnailLink)', ...(pageToken && { pageToken }),
+      fields: 'nextPageToken,files(id,name,mimeType,description,md5Checksum,size,thumbnailLink,createdTime,modifiedTime,imageMediaMetadata/time)', ...(pageToken && { pageToken }),
     })
     const page = await (await call(`https://www.googleapis.com/drive/v3/files?${q}`, { headers }, 'Listing the folder')).json()
     found.push(...page.files)
@@ -66,6 +66,20 @@ export function title(name) {
   if (/^(img|dsc[nf]?|pxl|mvimg|screenshot|whatsapp image|image|photo|picture)?[\s\d.()]*(wa\d+|at [\d. apm]+)?$/i.test(t)) return ''
   return t[0].toUpperCase() + t.slice(1)
 }
+
+/** The day a picture was made: from the camera, else the file name, else the oldest date Drive has. */
+export function madeOn(file, now = Date.now()) {
+  const name = file.name.match(/(?<!\d)((?:19|20)\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?!\d)/)
+  const all = [
+    ['camera', file.imageMediaMetadata?.time?.slice(0, 10).replace(/[:/]/g, '-')],
+    ['name', name && name.slice(1, 4).join('-')],
+    ['drive', [file.createdTime, file.modifiedTime].filter(Boolean).sort()[0]?.slice(0, 10)],
+  ]
+  // A camera with a flat battery says 1970 or 2000-00-00; such dates are passed over.
+  return all.find(([, d]) => /^\d{4}-\d\d-\d\d$/.test(d ?? '') && Date.parse(d) > Date.UTC(1990) && Date.parse(d) < now + 864e5) ?? ['none', '']
+}
+
+const dated = { camera: 0, name: 0, drive: 0, none: 0 }
 
 async function picture(file, headers) {
   let data
@@ -84,7 +98,9 @@ async function picture(file, headers) {
     const img = sharp(buf, { limitInputPixels: 120e6 }).rotate()
     const big = await img.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(`${OUT}/${name}.webp`)
     await img.clone().resize(640, 960, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${OUT}/${name}-s.webp`)
-    return { src: `./drive/${name}.webp`, small: `./drive/${name}-s.webp`, w: big.width, h: big.height, title: title(file.name), note: (file.description ?? '').trim().slice(0, 300) }
+    const [how, day] = madeOn(file)
+    dated[how]++
+    return { day, src: `./drive/${name}.webp`, small: `./drive/${name}-s.webp`, w: big.width, h: big.height, title: title(file.name), note: (file.description ?? '').trim().slice(0, 300) }
   } catch { return null }
 }
 
@@ -120,6 +136,7 @@ async function main() {
   }
   await writeFile(LIST, JSON.stringify(sections))
   console.log(`Gallery: ${sections.length} sections, ${MAX_FILES - left - skipped} pictures${skipped ? `, ${skipped} skipped (could not be read)` : ''}.`)
+  if (sections.length) console.log(`Dates: ${dated.camera} from the camera, ${dated.name} from the file name, ${dated.drive} from Drive.`)
   if (!sections.length) console.log('::warning::No pictures found. Put them in subfolders of the shared folder, such as Paintings.')
   if (!left) console.log(`::warning::Stopped at ${MAX_FILES} pictures.`)
 }

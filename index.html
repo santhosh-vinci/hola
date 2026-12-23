@@ -38,17 +38,18 @@
   </div>
 </section>
 
-<section id="about" data-tone="day"><p id="statement">I build applied AI for work and vibe code for fun. In between I fill pages with small sketches, and now and then I paint.</p><ul id="projects" hidden></ul></section>
+<section id="about" data-tone="day"><p id="statement">I build applied AI for work and vibe code for fun. In between I fill pages with small sketches, and now and then I paint.</p><div id="commits" hidden></div><p class="near" data-near="about"></p><ul id="projects" hidden></ul></section>
 
 <section id="gallery" data-tone="day" hidden>
   <h2 class="sr">Gallery</h2>
-  <div class="stage"><svg id="line" aria-hidden="true"><path/></svg><div id="hang"></div></div>
+  <div class="stage"><svg id="line" aria-hidden="true"><path/></svg><div id="hang"></div><div id="tally" hidden><div class="grid"></div><div class="words"><p class="near" data-near="gallery"></p></div></div></div>
 </section>
 
 <section id="sketches" data-tone="day">
   <h2>Sketches</h2>
   <div id="wall"></div>
   <div class="dial"><label for="temp">How loose is my hand?</label><input id="temp" type="range" min="0" max="2" step="0.05" value="0.7"><output id="temp-says" for="temp"></output></div>
+  <p class="near" data-near="sketches"></p>
 </section>
 
 <section id="records" data-tone="blue">
@@ -60,7 +61,7 @@
   <h2 id="song">Quiet for now</h2>
   <p id="artist">When I put something on, it shows up here.</p>
   <ol id="recent"></ol>
-  <p id="lb"></p>
+  <p id="lb" class="near" data-near="listening"></p>
 </section>
 
 <section id="notebook" data-tone="day">
@@ -69,6 +70,7 @@
     <h2>Leonardo kept his notes in mirror writing. I kept the mirror. Slide across her to move it.</h2>
     <div id="notes" aria-live="polite"></div>
     <p class="turn"><button id="next-note">Next note</button> <span id="which"></span></p>
+    <p class="near" data-near="notes"></p>
   </div>
 </section>
 

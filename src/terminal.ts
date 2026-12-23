@@ -1,6 +1,7 @@
 import { ascii, banner } from './ascii'
 import type { Easel } from './easel'
 import { me } from './me'
+import { blog, posts } from './tallies'
 import { vibes } from './vibe'
 
 type Kit = { easel: Easel; setTemp: (t: number) => void; records: () => string[]; still: boolean; rooms: string[]; enter: (id: string) => void }
@@ -60,6 +61,7 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
       return lines(`Temperature ${t}. ${t < 0.35 ? 'Ruler out.' : t < 1.2 ? 'Steady enough.' : 'Count the fingers on the hand.'}`)
     } },
     notes: { help: 'the notebook, the right way round', run: () => lines(...me.notes) },
+    blog: { help: 'how bits of this page work', run: () => posts.map((p) => { const a = blog(p), l = line(`${p.date}  `); a.textContent = p.title; l.append(a); return l }) },
     vibe: { help: 'restyle the page: midnight, sunset, spill, mess, calm', run: (a) => (a ? vibe(a) : lines('Tell me a mood, like: vibe midnight')) },
     clear: { help: 'wipe the screen', run: () => [] },
     ls: { run: () => lines(`${rooms.join('  ')}  brushes_i_should_wash`) },

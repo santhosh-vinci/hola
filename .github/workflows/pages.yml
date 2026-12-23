@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
   workflow_dispatch:
-  # Looks for new pictures in Google Drive every hour.
+  # Looks for new pictures in Google Drive, and new commits, every hour.
   schedule:
     - cron: '23 * * * *'
 
@@ -39,6 +39,10 @@ jobs:
         env:
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
           GDRIVE_FOLDER: ${{ secrets.GDRIVE_FOLDER }}
+      - name: Fetch the contribution calendar
+        run: node scripts/github.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

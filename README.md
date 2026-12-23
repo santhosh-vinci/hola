@@ -24,11 +24,30 @@ Everything personal is in `src/me.ts`:
 
 The logo is `public/logo.png`. Colours are the variables at the top of `src/style.css`.
 
+## Write a post
+
+Add a Markdown file to `posts/`. Its file name becomes the address, and the site publishes it when you commit.
+
+```md
+---
+title: Why I paint wires
+date: 2026-12-31
+link: Why wires
+near: gallery
+---
+
+First paragraph.
+```
+
+`near` decides which part of the page the small link sits in: `about`, `gallery`, `sketches`, `listening` or `notes` (`about` if left out). `link` is that link's text; without it the title is used. Pictures for a post go in `public/blog/` and are written as `![what it shows](./name.jpg)`.
+
 ## Pictures from Google Drive
 
 `scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds the gallery. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order.
 
 Two repository secrets turn it on: `GDRIVE_LOGIN` (the line printed by `scripts/drive-setup.sh`) and `GDRIVE_FOLDER` (the folder's link). Without them the site builds with no gallery. No key is stored anywhere: Google trusts this repository's own GitHub token (Workload Identity Federation). The run logs are public, so the script prints counts only.
+
+The calendar under the pictures uses the day each was made: the camera's date, else a date in the file name, else the oldest date Drive has. The one under the introduction is the public GitHub contribution calendar, saved by `scripts/github.mjs` in the same hourly run.
 
 GitHub pauses scheduled runs after 60 days without a commit; the Actions tab has a button to turn them back on.
 

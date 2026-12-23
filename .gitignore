@@ -3,3 +3,6 @@ dist
 public/drive
 src/gallery.json
 *service-account*.json
+blog
+src/posts.json
+src/github.json

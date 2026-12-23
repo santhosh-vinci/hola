@@ -11,6 +11,7 @@ import { records } from './records'
 import { start, still } from './scroll'
 import { sketchbook } from './sketches'
 import { depixel } from './sprites'
+import { tallies } from './tallies'
 import { terminal } from './terminal'
 
 const $ = (id: string) => document.getElementById(id)!
@@ -30,6 +31,7 @@ const art = easel(still)
 opening(art)
 statement()
 gallery()
+tallies()
 const setTemp = sketchbook(still)
 const listening = records()
 notebook()
