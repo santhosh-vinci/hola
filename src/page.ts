@@ -163,5 +163,5 @@ export function walker(stops: [string, string][]) {
 /** Headings and drawings that arrive once, when first seen. */
 export function arrivals() {
   const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('here'); seen.unobserve(e.target) } }), { rootMargin: '0px 0px -12% 0px' })
-  document.querySelectorAll('#sketches h2,#work h2,#stack,#projects li>div:first-child,#wall figure,#records>*,#recent li,#notebook h2,#terminal>*:not(#end)').forEach((e) => { e.classList.add('arrives'); seen.observe(e) })
+  document.querySelectorAll('#sketches h2,#work h2,#stack,#tools-strip,#projects li>div:first-child,#wall figure,#records>*,#recent li,#notebook h2,#terminal>*:not(#end)').forEach((e) => { e.classList.add('arrives'); seen.observe(e) })
 }

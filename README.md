@@ -8,6 +8,7 @@ The look comes from a watercolour of birds on power lines. `src/scroll.ts` is on
 - **Attention**: point at a word under the painting and wires run to the words it leans on. The weights are set by hand in `src/attention.ts`; change them with the sentence.
 - **Weights**: the strip at the very end is the network itself, one square for each of its 3,643 weights, still learning.
 - **Work**: projects from `src/me.ts`, each beside a toy version of its idea (`src/work.ts`).
+- **Tools**: the drifting logos under Work are the list in `src/stack.ts`.
 - **Birds**: `src/wires.ts`. They leave when the pointer comes close, and come back.
 - **Gallery**: every picture from Drive, pegged to a wire that scrolling pulls past.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.

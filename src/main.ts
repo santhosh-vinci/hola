@@ -11,6 +11,7 @@ import { records } from './records'
 import { start, still } from './scroll'
 import { sketchbook } from './sketches'
 import { depixel } from './sprites'
+import { stack } from './stack'
 import { tallies } from './tallies'
 import { terminal } from './terminal'
 import { weights } from './weights'
@@ -26,6 +27,7 @@ depixel($('logo') as HTMLCanvasElement, still)
 const art = easel(still)
 opening(art)
 work()
+stack()
 statement()
 gallery()
 tallies()
