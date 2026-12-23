@@ -2,15 +2,7 @@
 export const me = {
   links: [{ label: 'GitHub', href: 'https://github.com/santhosh-vinci' }] as { label: string; href: string }[],
 
-  // What I say in the studio, one line at a time.
-  lines: [
-    'AI/ML engineer. I build applied AI for work and vibe code for fun.',
-    'I also fill pages with small sketches, and paint now and then.',
-    'That network on the easel is really learning, right now. Pick something in the room to look closer.',
-    'Mind the wet paint.',
-  ],
-
-  // Your ListenBrainz username. The turntable stays quiet until this is filled in.
+  // Your ListenBrainz username. The record stays quiet until this is filled in.
   listenbrainz: 'sandy_vinci01',
 
   // Photos or scans of real paintings. Put files in public/art/ and list them, e.g.

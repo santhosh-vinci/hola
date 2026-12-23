@@ -1,6 +1,8 @@
 export type Ctx = CanvasRenderingContext2D
-export const W = 640
-export const H = 480
+// Pictures match the way the screen is turned, since one of them fills it.
+export const TALL = innerHeight > innerWidth
+export const W = TALL ? 480 : 640
+export const H = TALL ? 640 : 480
 
 /** One loaded bristle stroke, centred on x, y. */
 export function dab(c: Ctx, x: number, y: number, angle: number, len: number, wide: number, r: number, g: number, b: number) {
@@ -52,9 +54,9 @@ export const studies: Study[] = [
   {
     name: 'Two pears',
     draw(c) {
-      box(c, fade(c, 0, 330, '#f7a29a', '#ffd3a8'), 0, 0, W, 330)
+      box(c, fade(c, 0, 330, '#f7a29a', '#ffd3a8'), 0, 0, 640, 330)
       shape(c, '#f47f6b', 'M430 0H640V330H520C500 220 480 100 430 0Z')
-      box(c, fade(c, 310, 480, '#d8405a', '#b92c50'), 0, 310, W, 170)
+      box(c, fade(c, 310, 480, '#d8405a', '#b92c50'), 0, 310, 640, 170)
       shape(c, '#fff0dc', 'M0 372C160 340 300 420 420 392L520 480H0Z')
       shape(c, '#e9c7c9', 'M0 430C140 396 250 452 360 480H0Z')
       pear(c, 250, 290, 1.28, ['#f2c12e', '#c97c1d', '#fff0a0'])
@@ -64,14 +66,14 @@ export const studies: Study[] = [
   {
     name: 'Night shift',
     draw(c) {
-      box(c, fade(c, 0, 360, '#26206b', '#4a2f86'), 0, 0, W, H)
+      box(c, fade(c, 0, 360, '#26206b', '#4a2f86'), 0, 0, 640, 480)
       box(c, '#c9b6e8', 60, 40, 232, 236)
       box(c, fade(c, 50, 266, '#101a52', '#3464a8'), 72, 52, 208, 212)
       disc(c, '#fff3c4', 214, 108, 30); disc(c, '#1c2f6d', 202, 100, 25)
       shape(c, '#0c143f', 'M72 264V206H104V178H142V220H176V190H206V232H246V204H280V264Z')
       box(c, '#c9b6e8', 171, 52, 10, 212)
       shape(c, '#8a5a96', 'M500 118L330 372H640V300Z')
-      box(c, fade(c, 366, 480, '#c0623f', '#7d3345'), 0, 366, W, 114)
+      box(c, fade(c, 366, 480, '#c0623f', '#7d3345'), 0, 366, 640, 114)
       shape(c, '#ffb03b', 'M462 120L536 84L566 146L486 168Z')
       c.strokeStyle = '#ffb03b'; c.lineWidth = 11; c.stroke(new Path2D('M548 112L602 206L576 366')); disc(c, '#ffb03b', 576, 370, 46, 11)
       shape(c, '#e6e9f5', 'M222 222H424L432 366H214Z'); shape(c, '#58e0cf', 'M236 236H411L417 350H230Z')
@@ -84,10 +86,10 @@ export const studies: Study[] = [
   {
     name: 'Low tide',
     draw(c) {
-      box(c, fade(c, 0, 250, '#3b62c9', '#f28fa0', '#ffd27a'), 0, 0, W, 252)
+      box(c, fade(c, 0, 250, '#3b62c9', '#f28fa0', '#ffd27a'), 0, 0, 640, 252)
       disc(c, '#fff2b8', 408, 208, 44)
       shape(c, '#6f6bb4', 'M0 252V196C70 160 120 214 200 212 240 212 270 240 310 252Z')
-      box(c, fade(c, 250, 400, '#ef9a86', '#2f7fa8', '#1d5b94'), 0, 250, W, 150)
+      box(c, fade(c, 250, 400, '#ef9a86', '#2f7fa8', '#1d5b94'), 0, 250, 640, 150)
       c.strokeStyle = '#fff0b0'; c.lineWidth = 8; c.lineCap = 'round'
       c.stroke(new Path2D('M350 266H468M372 288H446M340 312H430M384 338H470'))
       shape(c, '#e8b878', 'M0 400C180 356 380 420 640 368V480H0Z'); shape(c, '#fff4dc', 'M0 392C180 348 380 412 640 360V374C380 426 180 364 0 408Z')
@@ -96,6 +98,14 @@ export const studies: Study[] = [
     },
   },
 ]
+
+/** The studies are composed at 640 × 480; on a tall screen this crops to the middle of them. */
+export function study(c: Ctx, s: Study) {
+  const k = Math.max(W / 640, H / 480)
+  c.save(); c.translate((W - 640 * k) / 2, (H - 480 * k) / 2); c.scale(k, k)
+  s.draw(c)
+  c.restore()
+}
 
 /** Repaints a flat drawing with a few thousand strokes, big ones first. */
 export function brushOver(c: Ctx) {

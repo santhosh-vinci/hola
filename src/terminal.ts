@@ -31,6 +31,7 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
     ascii: { help: 'watch the network paint, in characters', run: () => {
       const c = document.createElement('canvas')
       c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'The network’s painting in ASCII characters')
+      c.style.aspectRatio = `${easel.student.width / easel.student.height}`
       const caption = line(easel.status())
       const draw = () => { ascii(c, easel.student); caption.textContent = easel.status() }
       clearInterval(live)
@@ -39,11 +40,11 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
       return [c, caption]
     } },
     listening: { help: 'what is on the turntable', run: () => lines(...records()) },
-    cd: { help: `walk to a room: ${rooms.filter((r) => r !== 'terminal').join(', ')}`, run: (a) => {
-      const to = ['', '~', '..'].includes(a) ? 'studio' : a.toLowerCase()
-      if (!rooms.includes(to)) return lines(`No such room: ${a}`)
+    cd: { help: `scroll to: ${rooms.filter((r) => r !== 'terminal').join(', ')}`, run: (a) => {
+      const to = ['', '~', '..'].includes(a) ? 'easel' : a.toLowerCase()
+      if (!rooms.includes(to)) return lines(`No such place: ${a}`)
       enter(to)
-      return lines(`Walking to ${to}…`)
+      return lines(`Off to ${to}.`)
     } },
     paint: { help: `hang a picture: ${easel.names.map((_, i) => i + 1).join(', ')}`, run: (a) => {
       const i = Number(a) - 1
@@ -59,11 +60,11 @@ export function terminal({ easel, setTemp, records, still, rooms, enter }: Kit) 
       return lines(`Temperature ${t}. ${t < 0.35 ? 'Ruler out.' : t < 1.2 ? 'Steady enough.' : 'Count the fingers on the hand.'}`)
     } },
     notes: { help: 'the notebook, the right way round', run: () => lines(...me.notes) },
-    vibe: { help: 'restyle the page: midnight, sunset, spill, drip, mess, calm', run: (a) => (a ? vibe(a) : lines('Tell me a mood, like: vibe midnight')) },
+    vibe: { help: 'restyle the page: midnight, sunset, spill, mess, calm', run: (a) => (a ? vibe(a) : lines('Tell me a mood, like: vibe midnight')) },
     clear: { help: 'wipe the screen', run: () => [] },
     ls: { run: () => lines(`${rooms.join('  ')}  brushes_i_should_wash`) },
     sudo: { run: () => lines('You are not on the list of people allowed to touch the wet paint.') },
-    exit: { run: () => { enter('studio'); return lines('Back to the studio.') } },
+    exit: { run: () => { enter('easel'); return lines('Back to the top.') } },
   }
 
   function run(raw: string) {

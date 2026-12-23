@@ -4,144 +4,88 @@
 <meta charset="utf-8">
 <title>Santhosh</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Santhosh, AI/ML engineer who paints now and then. Walk around a pixel studio where a neural network is learning to paint.">
+<meta name="description" content="Santhosh, AI/ML engineer who paints now and then. A neural network copies his painting while you watch.">
 <meta property="og:title" content="Santhosh, AI/ML engineer who paints now and then">
-<meta property="og:description" content="Walk around my pixel studio. There is a neural network on the easel, learning to paint.">
+<meta property="og:description" content="A neural network copies my painting while you watch. Mind the birds.">
 <meta property="og:image" content="https://santhosh-vinci.github.io/hola/logo.png">
-<meta name="theme-color" content="#14164a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="./favicon.png" type="image/png">
 </head>
-<body>
+<body data-tone="day">
+<a class="skip" href="#about">Skip the painting</a>
 <header>
-  <a class="logo" href="#studio"><canvas id="logo" width="120" height="120" aria-hidden="true"></canvas><span>santhosh</span></a>
-  <nav id="nav" aria-label="Rooms"></nav>
+  <a href="#easel" aria-label="Santhosh, back to the top"><canvas id="logo" width="120" height="120"></canvas></a>
+  <p id="links"></p>
 </header>
-<svg class="drips" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path id="drips"/></svg>
 
 <main>
-<section id="studio" tabindex="-1">
-  <div id="stage"><canvas id="room" role="img" aria-label="A pixel-art studio with a wall of sketches, an easel, a record player, a notebook and a computer. A small bearded man in glasses wanders around it."></canvas><div id="hotspots" role="group" aria-label="Things in the studio"></div></div>
-  <div class="say">
-    <canvas id="portrait" width="240" height="240" role="img" aria-label="Santhosh’s logo: a bearded man with round glasses"></canvas>
-    <div>
-      <h1>Hi, I’m Santhosh</h1>
-      <p class="sr">I’m an AI/ML engineer. I build applied AI for work, vibe code for fun, fill pages with small sketches, and paint now and then.</p>
-      <p id="line" aria-hidden="true"></p>
-      <p id="links"></p>
+<section id="easel" data-tone="day">
+  <div class="stage">
+    <h1 id="name" aria-label="Santhosh"></h1>
+    <canvas id="wires" aria-hidden="true"></canvas>
+    <div id="frame">
+      <canvas id="student" role="img" aria-label="A neural network’s copy of the painting, repainted as it learns"></canvas>
+      <div id="truth"><canvas id="teacher" role="img" aria-label="The painting it is copying"></canvas></div>
+      <i id="cut" aria-hidden="true"></i>
     </div>
-    <button id="next" aria-label="Next line">Next</button>
+    <p class="who">AI/ML engineer who paints now and then.</p>
+    <p class="what">The picture is a neural network, copying my painting as you watch.</p>
+    <div id="caption">
+      <p id="original">The painting</p>
+      <div id="tools"><button id="brush" aria-pressed="false">Paint on it</button><div id="paints" role="group" aria-label="Pick a colour" hidden></div><button id="another">Another picture</button><button id="forget">Make it forget</button></div>
+      <p id="reading">Picking up a brush</p>
+    </div>
   </div>
 </section>
 
-<section class="room blue" id="easel" tabindex="-1" hidden>
-  <svg class="sweep" id="sweep" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <div class="in">
-  <div class="split">
-    <h2>A neural network, learning to paint</h2>
-    <p>About 3,600 weights, training from zero in your browser. It never sees the whole picture, only random points, and guesses a colour for each.</p>
-  </div>
-  <div class="pair">
-    <figure>
-      <canvas id="teacher" width="640" height="480" role="img" aria-label="The painting to copy. You can paint on it."></canvas>
-      <figcaption><b>The painting.</b> Pick a colour and paint over it.</figcaption>
-      <div class="tools" id="paints" role="group" aria-label="Pick up a colour"></div>
-      <div class="tools" id="picks" role="group" aria-label="Choose a painting"></div>
-    </figure>
-    <figure>
-      <canvas id="student" width="640" height="480" role="img" aria-label="The network’s copy, repainted as it learns"></canvas>
-      <figcaption><b>The student.</b> <span id="reading">Picking up a brush…</span></figcaption>
-      <canvas id="loss" aria-hidden="true"></canvas>
-      <div class="tools"><button id="pause">Pause</button><button id="forget">Make it forget</button></div>
-    </figure>
-  </div>
-  </div>
+<section id="about" data-tone="day"><p id="statement">I build applied AI for work and vibe code for fun. In between I fill pages with small sketches, and now and then I paint.</p><ul id="projects" hidden></ul></section>
+
+<section id="gallery" data-tone="day" hidden>
+  <h2 class="sr">Gallery</h2>
+  <div class="stage"><svg id="line" aria-hidden="true"><path/></svg><div id="hang"></div></div>
 </section>
 
-<section class="room" id="sketches" tabindex="-1" hidden>
-  <div class="in">
-  <div class="split">
-    <h2>Small sketches, adjustable temperature</h2>
-    <div class="dial">
-      <label for="temp">How loose is my hand?</label>
-      <input id="temp" type="range" min="0" max="2" step="0.05" value="0.7">
-      <output id="temp-says" for="temp"></output>
-    </div>
-  </div>
+<section id="sketches" data-tone="day">
+  <h2>Sketches</h2>
   <div id="wall"></div>
-  </div>
+  <div class="dial"><label for="temp">How loose is my hand?</label><input id="temp" type="range" min="0" max="2" step="0.05" value="0.7"><output id="temp-says" for="temp"></output></div>
 </section>
 
-<section class="room rose" id="records" tabindex="-1" hidden>
-  <div class="in deck">
-    <svg id="turntable" viewBox="0 0 520 400" aria-hidden="true">
-      <defs><clipPath id="label"><circle cx="205" cy="200" r="58"/></clipPath></defs>
-      <rect class="shade" x="22" y="26" width="490" height="368" rx="22"/>
-      <rect class="body" x="8" y="10" width="490" height="368" rx="22"/>
-      <circle class="platter" cx="205" cy="200" r="172"/>
-      <g id="disc">
-        <circle class="vinyl" cx="205" cy="200" r="160"/>
-        <g class="grooves"><circle cx="205" cy="200" r="146"/><circle cx="205" cy="200" r="130"/><circle cx="205" cy="200" r="116"/><circle cx="205" cy="200" r="100"/><circle cx="205" cy="200" r="84"/></g>
-        <path class="glint" d="M205 200L92 100A151 151 0 0 1 132 68ZM205 200L318 300A151 151 0 0 1 278 332Z"/>
-        <circle class="sticker" cx="205" cy="200" r="58"/>
-        <path class="mark" d="M172 206C184 176 204 232 238 190"/>
-        <image id="cover" x="147" y="142" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#label)"/>
-      </g>
-      <circle class="pin" cx="205" cy="200" r="6"/>
-      <g id="arm"><path d="M436 78L428 246L392 300"/><path class="head" d="M400 288L380 318"/><circle cx="436" cy="78" r="27"/><circle class="pin" cx="436" cy="78" r="8"/></g>
-      <circle class="knob" cx="452" cy="330" r="17"/><path class="tick" d="M452 330L461 319"/>
-    </svg>
-    <div class="playing">
-      <h2 id="song">The turntable is quiet</h2>
-      <p id="artist">When I put something on, it shows up here.</p>
-      <p id="when"></p>
-      <ol id="recent"></ol>
-      <p id="lb"></p>
-    </div>
-  </div>
+<section id="records" data-tone="blue">
+  <svg id="turntable" viewBox="0 0 400 400" aria-hidden="true">
+    <defs><clipPath id="label"><circle cx="200" cy="200" r="66"/></clipPath></defs>
+    <g id="disc"><circle class="vinyl" cx="200" cy="200" r="198"/><g class="grooves"><circle cx="200" cy="200" r="180"/><circle cx="200" cy="200" r="158"/><circle cx="200" cy="200" r="136"/><circle cx="200" cy="200" r="114"/><circle cx="200" cy="200" r="92"/></g><path class="glint" d="M200 200L70 62A190 190 0 0 1 118 28ZM200 200L330 338A190 190 0 0 1 282 372Z"/><circle class="sticker" cx="200" cy="200" r="66"/><image id="cover" x="134" y="134" width="132" height="132" preserveAspectRatio="xMidYMid slice" clip-path="url(#label)"/><circle class="pin" cx="200" cy="200" r="6"/><circle class="pin" cx="200" cy="158" r="3"/></g>
+  </svg>
+  <p id="when">On the turntable</p>
+  <h2 id="song">Quiet for now</h2>
+  <p id="artist">When I put something on, it shows up here.</p>
+  <ol id="recent"></ol>
+  <p id="lb"></p>
 </section>
 
-<section class="room yellow" id="notebook" tabindex="-1" hidden>
-  <div class="in book">
-    <div class="side">
-      <h2>The notebook is backwards</h2>
-      <p>Leonardo wrote his notes in mirror script. My username ends in “vinci”, so I felt some pressure. Move the glass over the page to read them.</p>
-      <button id="flip" aria-pressed="false">Just let me read it</button>
-      <svg id="vitruvian" viewBox="0 0 400 400" role="img" aria-label="A Vitruvian figure drawn as a neural network">
-        <g class="thin"><circle cx="200" cy="212" r="172"/><rect x="48" y="78" width="304" height="306"/></g>
-        <g class="edges"><path d="M200 146L200 232M200 146L124 142L50 138M200 146L276 142L350 138M200 146L134 104L76 74M200 146L266 104L324 74M200 232L186 306L182 382M200 232L214 306L218 382M200 232L148 294L98 350M200 232L252 294L302 350M124 142L200 232L276 142M134 104L200 116L266 104M148 294L186 306L214 306L252 294M124 142L134 104M276 142L266 104"/></g>
-        <g class="nodes"><circle cx="200" cy="100" r="22"/><circle cx="200" cy="146" r="9"/><circle cx="200" cy="232" r="11"/><circle cx="124" cy="142" r="8"/><circle cx="276" cy="142" r="8"/><circle cx="134" cy="104" r="8"/><circle cx="266" cy="104" r="8"/><circle cx="50" cy="138" r="8"/><circle cx="350" cy="138" r="8"/><circle cx="76" cy="74" r="8"/><circle cx="324" cy="74" r="8"/><circle cx="186" cy="306" r="8"/><circle cx="214" cy="306" r="8"/><circle cx="148" cy="294" r="8"/><circle cx="252" cy="294" r="8"/><circle cx="182" cy="382" r="8"/><circle cx="218" cy="382" r="8"/><circle cx="98" cy="350" r="8"/><circle cx="302" cy="350" r="8"/></g>
-      </svg>
-    </div>
-    <div id="page"><div id="back"></div><div id="front" aria-hidden="true"></div><div id="ring" aria-hidden="true"></div></div>
-  </div>
+<section id="notebook" data-tone="day">
+  <h2>Leonardo wrote his notes backwards. My username ends in “vinci”, so I had to.</h2>
+  <div id="notes"></div>
 </section>
 
-<section class="room red" id="terminal" tabindex="-1" hidden>
-  <div class="in">
+<section id="terminal" data-tone="night">
   <h2 class="sr">Terminal</h2>
-  <div class="term" id="term">
-    <div class="bar"><i></i><i></i><i></i><span>you@studio</span></div>
-    <div class="screen" id="screen">
-      <canvas id="banner" role="img" aria-label="santhosh, in ASCII characters"></canvas>
-      <p class="dim">Powered by 3,643 weights, some CSS and leftover paint. Type help, or describe a mood and the site restyles itself.</p>
-      <div id="log" role="log"></div>
-      <form id="term-form"><label for="ask">you@studio ~ %</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="go"></form>
-    </div>
+  <canvas id="banner" role="img" aria-label="santhosh, in ASCII characters"></canvas>
+  <div id="screen">
+    <div id="log" role="log" tabindex="0" aria-label="Terminal output"></div>
+    <form id="term-form"><label for="ask">you@studio ~ %</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="go" placeholder="help"></form>
   </div>
-  <div class="tools" id="chips" role="group" aria-label="Commands to try"></div>
-  </div>
+  <div id="chips" role="group" aria-label="Commands to try"></div>
+  <p class="end">Powered by 3,643 weights and leftover paint.</p>
 </section>
-
-<section class="room blue" id="work" tabindex="-1" hidden><div class="in"><h2>Things I built</h2><ul id="projects"></ul></div></section>
-<section class="room" id="gallery" tabindex="-1" hidden><div class="in"><h2>Off the easel</h2><div class="tools" id="tabs" role="group" aria-label="Sections"></div><div id="hang"></div></div></section>
 </main>
 
+<nav aria-label="Sections"><canvas id="walker" width="16" height="27" aria-hidden="true"></canvas><div id="stops"></div></nav>
 <dialog id="viewer" aria-label="Picture">
   <img id="viewed" alt="">
   <div><p><b id="viewed-title"></b> <span id="viewed-note"></span></p><p id="viewed-count"></p><button id="earlier">Back</button><button id="later">Next</button><button id="shut">Close</button></div>
 </dialog>
 <div id="splats" aria-hidden="true"></div>
-<canvas id="wipe" aria-hidden="true" hidden></canvas>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

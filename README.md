@@ -1,30 +1,32 @@
 # hola
 
-Santhosh's corner of the internet: part studio, part training run. Vite and plain TypeScript, no framework, no backend.
+Santhosh's page: one scroll, one thin line, and a painting. Vite and plain TypeScript, no framework, no backend.
 
-The way in is a pixel-art studio (`src/studio.ts`). Click an object and a small bearded man walks over and opens that room. Each room has its own address (`#easel`, `#records`…), and Esc goes back.
+The look comes from a watercolour of birds on power lines. `src/scroll.ts` is one small loop that every scroll effect hangs off; `src/page.ts` holds the opening, the text and the walker. Visitors who ask for reduced motion get the same page, still.
 
-- **Easel**: a small neural network, written by hand in `src/net.ts`, learns to copy the painting beside it. Visitors can paint on the original. The easel in the studio shows the same canvas.
+- **Painting**: a small neural network, written by hand in `src/net.ts`, copies the painting while you watch. Scrolling opens it to the full screen and slides the original over it. Visitors can paint on the original and the network follows.
+- **Birds**: `src/wires.ts`. They leave when the pointer comes close, and come back.
+- **Gallery**: every picture from Drive, pegged to a wire that scrolling pulls past.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.
-- **Records**: a turntable that shows what is playing, from the public ListenBrainz API, checked every 45 seconds.
-- **Notebook**: notes in Leonardo-style mirror writing, read through a glass you move.
+- **Listening**: what is playing, from the public ListenBrainz API, checked every 45 seconds.
+- **Notes**: Leonardo-style mirror writing that turns round as you reach it.
 - **Terminal**: an ASCII banner and real commands (`help` lists them). Moods like `vibe midnight` restyle the site by keyword matching, not a model.
+- **The small man on the line** walks as far as you have read. The marks are the menu.
 
 ## Make it yours
 
 Everything personal is in `src/me.ts`:
 
-- `paintings`: put images in `public/art/` and list them. They get their own room, and the network learns to copy them.
-- `projects`: a Projects room appears once there is one.
-- `listenbrainz`: your ListenBrainz username. The turntable stays quiet until it is set.
-- `lines`: what you say in the studio.
-- `notes`, `links`: the notebook and the footer.
+- `paintings`: put images in `public/art/` and list them. They join the gallery, and the network learns to copy them.
+- `projects`: listed under the introduction once there is one.
+- `listenbrainz`: your ListenBrainz username. The record stays quiet until it is set.
+- `notes`, `links`: the mirror writing and the top corner.
 
 The logo is `public/logo.png`. Colours are the variables at the top of `src/style.css`.
 
 ## Pictures from Google Drive
 
-`scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds a Gallery room. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order.
+`scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds the gallery. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order.
 
 Two repository secrets turn it on: `GDRIVE_LOGIN` (the line printed by `scripts/drive-setup.sh`) and `GDRIVE_FOLDER` (the folder's link). Without them the site builds with no gallery. No key is stored anywhere: Google trusts this repository's own GitHub token (Workload Identity Federation). The run logs are public, so the script prints counts only.
 

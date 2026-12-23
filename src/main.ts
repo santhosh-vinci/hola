@@ -1,51 +1,41 @@
-import '@fontsource-variable/shantell-sans/full.css'
-import '@fontsource-variable/instrument-sans/index.css'
 import '@fontsource-variable/handjet/full.css'
+import '@fontsource-variable/instrument-sans/index.css'
+import '@fontsource-variable/shantell-sans/wght.css'
 import '@fontsource-variable/spline-sans-mono/index.css'
 import './style.css'
-import { brushwork } from './brush'
 import { easel } from './easel'
 import { gallery, sections } from './gallery'
 import { me } from './me'
-import { mirror } from './mirror'
+import { arrivals, notebook, opening, statement, walker } from './page'
 import { records } from './records'
-import { rooms } from './rooms'
+import { start, still } from './scroll'
 import { sketchbook } from './sketches'
-import { depixel, icon } from './sprites'
-import { studio, talk } from './studio'
+import { depixel } from './sprites'
 import { terminal } from './terminal'
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const $ = (id: string) => document.getElementById(id)!
-const el = (tag: string, text = '', props: Record<string, string> = {}) => {
-  const e = document.createElement(tag)
-  if (text) e.textContent = text
-  for (const k in props) e.setAttribute(k, props[k])
-  return e
+document.documentElement.classList.toggle('still', still)
+
+for (const l of me.links) { const a = document.createElement('a'); a.href = l.href; a.rel = 'me'; a.textContent = l.label; $('links').append(a) }
+for (const p of me.projects) {
+  const li = document.createElement('li'), t = document.createElement(p.href ? 'a' : 'b'), what = document.createElement('span')
+  t.textContent = p.title; what.textContent = p.what
+  if (p.href) t.setAttribute('href', p.href)
+  li.append(t, what); $('projects').append(li); $('projects').hidden = false
 }
 
-brushwork()
-
-if (me.projects.length) {
-  for (const p of me.projects) {
-    const li = el('li'), h = el('h3')
-    h.append(p.href ? el('a', p.title, { href: p.href }) : p.title)
-    li.append(h, el('p', p.what)); $('projects').append(li)
-  }
-}
-gallery()
-for (const l of me.links) $('links').append(el('a', l.label, { href: l.href, rel: 'me' }))
-
-const open = ['studio', 'easel', 'sketches', 'records', 'notebook', 'terminal', ...(me.projects.length ? ['work'] : []), ...(sections.length ? ['gallery'] : [])]
-const names: Record<string, string> = { work: 'Projects' }
-$('nav').innerHTML = open.map((id) => `<a href="#${id}">${icon(id)}<span>${names[id] ?? id[0].toUpperCase() + id.slice(1)}</span></a>`).join('')
-
+const stops: [string, string][] = [['easel', 'Painting'], ['about', 'About'], ...(sections.length ? [['gallery', 'Gallery'] as [string, string]] : []), ['sketches', 'Sketches'], ['records', 'Listening'], ['notebook', 'Notes'], ['terminal', 'Terminal']]
 depixel($('logo') as HTMLCanvasElement, still)
-depixel($('portrait') as HTMLCanvasElement, still)
-mirror()
-const setTemp = sketchbook(still), art = easel(still)
-const enter = (id: string) => { location.hash = id }
-const wander = studio(art, enter, still)
-terminal({ easel: art, setTemp, records: records(), still, rooms: open, enter })
-rooms(open, still, (id) => { wander(id === 'studio'); art.watch(id === 'studio' || id === 'easel') })
-talk(me.lines, still)
+const art = easel(still)
+opening(art)
+statement()
+gallery()
+const setTemp = sketchbook(still)
+const listening = records()
+notebook()
+terminal({ easel: art, setTemp, records: listening, still, rooms: stops.map((s) => s[0]), enter: (id) => $(id).scrollIntoView() })
+walker(stops)
+arrivals()
+start()
+// The page grows once pictures are hung, so a link to a section is followed again here.
+if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })

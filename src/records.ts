@@ -39,7 +39,7 @@ export function records() {
     const top = now ?? recent[0]
     deck.classList.toggle('on', !!now)
     if (!top) {
-      title.data = 'The turntable is quiet'
+      title.data = 'Quiet for now'
       $('artist').textContent = problem || 'When I put something on, it shows up here.'
       return
     }

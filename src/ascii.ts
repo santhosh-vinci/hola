@@ -35,7 +35,7 @@ const tiny = document.createElement('canvas')
 export function banner(el: HTMLCanvasElement, word: string, still: boolean) {
   const src = document.createElement('canvas'), c = src.getContext('2d')!
   const letter = () => {
-    const font = '800 200px "Shantell Sans Variable", cursive'
+    const font = '800 260px "Handjet Variable", monospace'
     c.font = font
     const m = c.measureText(word)
     src.width = m.width + 24; src.height = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 16
@@ -43,7 +43,7 @@ export function banner(el: HTMLCanvasElement, word: string, still: boolean) {
     c.fillText(word, 12, m.actualBoundingBoxAscent + 8)
     el.style.setProperty('--ar', String(src.width / src.height))
   }
-  const paints = ['#ffcb3d', '#ff6d4d', '#ff9db4', '#fff', '#8f9bff']
+  const paints = ['#f2f3f7', '#f2f3f7', '#8f9bff', '#f2f3f7', '#ffcb3d']
   let mx = -9, my = -9, t = 0, seen = true
   const draw = () => ascii(el, src,
     (x, y) => paints[Math.floor((((x * 2.2 + Math.sin(y * 5 + t) * 0.16 - t * 0.22) % 5) + 5) % 5)],
@@ -51,7 +51,7 @@ export function banner(el: HTMLCanvasElement, word: string, still: boolean) {
   el.onpointermove = (e) => { const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; if (still) draw() }
   el.onpointerleave = () => { mx = my = -9; if (still) draw() }
   letter(); draw()
-  void Promise.all([document.fonts.load('800 200px "Shantell Sans Variable"', word), document.fonts.load('600 12px "Spline Sans Mono Variable"')]).then(() => { letter(); draw() })
+  void Promise.all([document.fonts.load('800 260px "Handjet Variable"', word), document.fonts.load('600 12px "Spline Sans Mono Variable"')]).then(() => { letter(); draw() })
   const size = new ResizeObserver(draw)
   size.observe(el)
   if (still) return
