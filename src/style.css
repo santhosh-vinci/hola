@@ -8,7 +8,7 @@ body{margin:0;background:var(--bar);color:var(--ink);font:17px/1.5 var(--body);o
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 h1,h2,h3{font-family:var(--pixel);font-weight:700;line-height:.95;letter-spacing:.01em;margin:0;text-wrap:balance;font-variation-settings:'ELGR' 1,'ELSH' var(--shape,2)}
-h2{font-size:calc(clamp(38px,4.6vw,66px)*var(--loud))}
+h2{font-size:calc(clamp(38px,min(4.6vw,7.2vh),66px)*var(--loud))}
 p{max-width:62ch;margin:0}
 a{color:inherit;text-underline-offset:4px}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
@@ -61,7 +61,7 @@ h1{font-size:clamp(30px,3.6vw,48px)}
 #links{display:flex;flex-wrap:wrap;gap:0 20px;font-weight:600}#links a{padding:6px 0}
 #wipe{position:fixed;inset:0;z-index:20;pointer-events:none}
 
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,44px);width:min(100%,max(560px,(100dvh - 462px)*2.75));margin:26px auto 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,44px);width:min(100%,max(560px,(100dvh - 475px)*2.75));margin:26px auto 0}
 figure{margin:0}
 .pair figure>canvas:first-child{display:block;width:100%;aspect-ratio:4/3;border:clamp(6px,.9vw,12px) solid #fff;box-shadow:10px 12px 0 #0003;background:#8d8a92}
 #teacher{cursor:crosshair;touch-action:pan-y}#teacher.armed{touch-action:none}
@@ -84,7 +84,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:32px;height:32px;m
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(--ink);background:var(--paper);border-radius:50%}
 #wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.6vh,32px);margin-top:clamp(20px,3.4vh,44px)}
 #wall figure:hover svg{animation:shake .4s steps(4) infinite}@keyframes shake{25%{rotate:-2.5deg}75%{rotate:2.5deg}}
-#wall svg{display:block;width:100%;max-width:clamp(120px,(100dvh - 404px)/2,290px);margin:auto;overflow:visible}
+#wall svg{display:block;width:100%;max-width:clamp(120px,(100dvh - 425px)/2,290px);margin:auto;overflow:visible}
 #wall path{fill:none;stroke:var(--ink);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #wall figure:nth-child(3n+1) path:first-child{fill:var(--yellow)}
 #wall figure:nth-child(3n+2) path:nth-child(2){fill:var(--red)}
@@ -142,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(
 .screen{padding:clamp(16px,2.6vw,32px);cursor:text}
 #banner{display:block;width:min(100%,max(300px,(100dvh - 420px)*2.6));aspect-ratio:var(--ar,5);touch-action:pan-y}
 .dim{color:#b9bbe6;max-width:none;margin:10px 0 18px}
-#log{height:clamp(170px,100dvh - 580px,460px);overflow-y:auto;overscroll-behavior:contain}
+#log{height:clamp(170px,100dvh - 625px,460px);overflow-y:auto;overscroll-behavior:contain}
 #log>div{margin-bottom:16px}
 #log p{max-width:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .said{color:#ffcb3d}.said::before,#term-form label{content:'% ';color:#ff9db4}
