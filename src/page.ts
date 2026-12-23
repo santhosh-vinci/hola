@@ -1,3 +1,4 @@
+import { attention } from './attention'
 import type { Easel } from './easel'
 import { me } from './me'
 import { clamp, ease, mix, onFrame, onScroll, still } from './scroll'
@@ -59,12 +60,14 @@ export function opening(art: Easel) {
 export function statement() {
   const p = $('statement'), words = p.textContent!.split(' ').map((w) => { const s = document.createElement('span'); s.textContent = w; return s })
   p.replaceChildren(...words.flatMap((s) => [s, ' ']))
+  const lean = attention(p, words)
   if (still) return
   onFrame(() => {
     const r = p.getBoundingClientRect()
     if (r.bottom < 0 || r.top > innerHeight) return
     const done = clamp((innerHeight * 0.86 - r.top) / (r.height + innerHeight * 0.32)) * (words.length + 3)
-    words.forEach((s, i) => { s.style.opacity = String(0.13 + 0.87 * clamp((done - i) / 3)) })
+    words.forEach((s, i) => { s.style.setProperty('--ink-in', String(0.13 + 0.87 * clamp((done - i) / 3))) })
+    if (done >= words.length + 3) lean()
   })
 }
 
@@ -160,5 +163,5 @@ export function walker(stops: [string, string][]) {
 /** Headings and drawings that arrive once, when first seen. */
 export function arrivals() {
   const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('here'); seen.unobserve(e.target) } }), { rootMargin: '0px 0px -12% 0px' })
-  document.querySelectorAll('#sketches h2,#wall figure,#records>*,#recent li,#notebook h2,#terminal>*').forEach((e) => { e.classList.add('arrives'); seen.observe(e) })
+  document.querySelectorAll('#sketches h2,#wall figure,#records>*,#recent li,#notebook h2,#terminal>*:not(#end)').forEach((e) => { e.classList.add('arrives'); seen.observe(e) })
 }

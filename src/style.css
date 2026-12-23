@@ -39,14 +39,18 @@ header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-con
 .who,.what{position:absolute;bottom:7%;max-width:23ch;font-size:clamp(17px,1.5vw,21px);line-height:1.35;opacity:calc(1 - var(--gone,0));animation:unveil 1.3s .9s var(--out) backwards}
 .who{left:var(--gutter)}.what{right:var(--gutter);color:var(--soft)}
 #caption{position:absolute;z-index:3;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;gap:8px 28px;align-items:center;padding:10px var(--gutter);background:var(--paper);transform:translateY(101%);transition:transform .8s var(--out),background-color .9s;font-variant-numeric:tabular-nums}
-#caption.on{transform:none}#reading{text-align:right}
+#caption.on{transform:none}#loss{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:64px;background:var(--paper);clip-path:inset(100% 0 0);opacity:0;pointer-events:none;transition:opacity .5s,background-color .9s}#caption.on #loss{opacity:1}.still #loss{display:none}#reading{text-align:right}
 #tools{display:flex;gap:22px;align-items:center}
 #paints{display:flex;gap:4px}
 #paints button{width:44px;height:44px;padding:0;background:radial-gradient(circle,var(--c) 0 11px,color-mix(in srgb,var(--ink) 45%,transparent) 11.5px 12px,transparent 12.5px);transition:scale .4s var(--out)}
 #paints [aria-pressed=true]{scale:1.45}
 
 #about{padding:22svh var(--gutter) 24svh}
-#statement{font-size:calc(clamp(32px,5.6vw,92px)*var(--loud));font-weight:500;line-height:1.08;letter-spacing:-.035em;max-width:17em;text-wrap:pretty}
+#statement{font-size:calc(clamp(32px,5.6vw,92px)*var(--loud));font-weight:500;line-height:1.08;letter-spacing:-.035em;max-width:17em;text-wrap:pretty;position:relative}
+#statement span{opacity:var(--ink-in,1)}#statement.attending span{opacity:var(--lean,1);transition:opacity .35s}
+#statement svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#statement path{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-dasharray:1;animation:wire .7s var(--out)}
+@keyframes wire{from{stroke-dashoffset:1}}
 #projects{margin-top:12svh;border-top:1px solid}
 #projects li{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 0;border-bottom:1px solid}#projects a,#projects b{font:600 32px/1 var(--display)}
 
@@ -123,7 +127,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.5}
 #ask{flex:1;height:52px;padding:0;border:0;outline:0;background:none;color:inherit;font:16px var(--mono);caret-color:#ffcb3d}#ask::placeholder{color:var(--soft)}
 #term-form:focus-within{border-color:#ffcb3d}
 #chips{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:20px}#chips button{font:15px var(--mono)}
-.end{margin-top:12svh;color:var(--soft)}
+#weights{display:block;width:100%;margin-top:13svh;image-rendering:pixelated;touch-action:pan-y;cursor:crosshair}#end{margin-top:14px;color:var(--soft)}
 
 nav{position:fixed;z-index:10;left:0;right:0;bottom:0;height:var(--foot);padding:0 var(--gutter);background:var(--paper);transition:background-color .9s;border-top:1px solid}
 #walker{position:absolute;left:calc(var(--gutter) + var(--at,0)*(100% - var(--gutter)*2 - 32px));bottom:100%;width:32px;height:54px;image-rendering:pixelated;pointer-events:none}

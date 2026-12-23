@@ -64,6 +64,8 @@ export class Net {
   private l2 = new Layer(H, H)
   private l3 = new Layer(H, 3)
   steps = 0
+  /** All 3,643 of them, layer by layer. */
+  get weights() { return [this.l1, this.l2, this.l3].flatMap((l) => [l.w, l.b]) }
 
   /** x and y in 0..1. The returned array is reused by the next call. */
   see(px: number, py: number) {

@@ -13,6 +13,7 @@ import { sketchbook } from './sketches'
 import { depixel } from './sprites'
 import { tallies } from './tallies'
 import { terminal } from './terminal'
+import { weights } from './weights'
 
 const $ = (id: string) => document.getElementById(id)!
 document.documentElement.classList.toggle('still', still)
@@ -36,6 +37,7 @@ const setTemp = sketchbook(still)
 const listening = records()
 notebook()
 terminal({ easel: art, setTemp, records: listening, still, rooms: stops.map((s) => s[0]), enter: (id) => $(id).scrollIntoView() })
+weights(art)
 walker(stops)
 arrivals()
 start()

@@ -4,7 +4,9 @@ Santhosh's page: one scroll, one thin line, and a painting. Vite and plain TypeS
 
 The look comes from a watercolour of birds on power lines. `src/scroll.ts` is one small loop that every scroll effect hangs off; `src/page.ts` holds the opening, the text and the walker. Visitors who ask for reduced motion get the same page, still.
 
-- **Painting**: a small neural network, written by hand in `src/net.ts`, copies the painting while you watch. Scrolling opens it to the full screen and slides the original over it. Visitors can paint on the original and the network follows.
+- **Painting**: a small neural network, written by hand in `src/net.ts`, copies the painting while you watch. Scrolling opens it to the full screen and slides the original over it. Visitors can paint on the original and the network follows. The caption's top edge is its real loss curve.
+- **Attention**: point at a word under the painting and wires run to the words it leans on. The weights are set by hand in `src/attention.ts`; change them with the sentence.
+- **Weights**: the strip at the very end is the network itself, one square for each of its 3,643 weights, still learning.
 - **Birds**: `src/wires.ts`. They leave when the pointer comes close, and come back.
 - **Gallery**: every picture from Drive, pegged to a wire that scrolling pulls past.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.

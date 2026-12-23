@@ -31,6 +31,7 @@
     <p class="who">AI/ML engineer who paints now and then.</p>
     <p class="what">The picture is a neural network, copying my painting as you watch.</p>
     <div id="caption">
+      <i id="loss" aria-hidden="true"></i>
       <p id="original">The painting</p>
       <div id="tools"><button id="brush" aria-pressed="false">Paint on it</button><div id="paints" role="group" aria-label="Pick a colour" hidden></div><button id="another">Another picture</button><button id="forget">Make it forget</button></div>
       <p id="reading">Picking up a brush</p>
@@ -83,7 +84,8 @@
     <form id="term-form"><label for="ask">you@studio ~ %</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="go" placeholder="help"></form>
   </div>
   <div id="chips" role="group" aria-label="Commands to try"></div>
-  <p class="end">Powered by 3,643 weights and leftover paint.</p>
+  <canvas id="weights" role="img" aria-label="The network’s 3,643 weights, one square each"></canvas>
+  <p id="end">Powered by 3,643 weights and leftover paint.</p>
 </section>
 </main>
 

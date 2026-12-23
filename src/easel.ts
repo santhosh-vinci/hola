@@ -19,6 +19,8 @@ export function easel(still: boolean) {
   let net = new Net(), lesson: ImageData, avg = 0
   let fresh = 0 // steps since the picture last changed
   let seen = false, frame = 0
+  const eyes = new Set<string>() // the places it can be watched from
+  let past: number[] = [], every = 8 // the loss so far, thinned as it grows
 
   const look = () => { sm.drawImage(teacher, 0, 0, small.width, small.height); lesson = sm.getImageData(0, 0, small.width, small.height); fresh = 0; wake() }
 
@@ -38,9 +40,17 @@ export function easel(still: boolean) {
       const l = net.study(lesson)
       avg = avg ? avg * 0.95 + l * 0.05 : l
       fresh++
+      if (net.steps % every === 0) { past.push(avg); if (past.length > 120) { past = past.filter((_, i) => i % 2); every *= 2 } }
     }
   }
+  /** The top edge of the caption is torn along the loss curve, on a log scale. */
+  const tear = () => {
+    if (past.length < 3) return
+    const top = Math.log(Math.max(...past)), low = Math.log(0.003)
+    $('loss').style.clipPath = `polygon(0 100%,${past.map((l, i) => `${((i / (past.length - 1)) * 100).toFixed(1)}% ${(100 - Math.max(0, (Math.log(l) - low) / (top - low)) * 100).toFixed(1)}%`).join()},100% 100%)`
+  }
   const report = () => {
+    tear()
     const mood = avg > 0.045 ? 'Mud, mostly' : avg > 0.016 ? 'Finding the big shapes' : avg > 0.007 ? 'Getting somewhere' : 'Nearly fooled me'
     read.textContent = `${mood}, after ${net.steps.toLocaleString('en')} tries`
   }
@@ -70,7 +80,7 @@ export function easel(still: boolean) {
     go()
   }
   function forget() {
-    net = new Net(); avg = 0; fresh = 0
+    net = new Net(); avg = 0; fresh = 0; past = []; every = 8
     s.fillStyle = '#c9ccd2'; s.fillRect(0, 0, W, H)
     if (still) learnQuietly()
     else { paintSome(500); wake() }
@@ -139,7 +149,8 @@ export function easel(still: boolean) {
     names: list.map((l) => l.name),
     hang: (i: number) => void hang(i),
     /** Learns only while someone can see it. */
-    watch: (on: boolean) => { if (on !== seen) { seen = on; wake() } },
+    watch: (on: boolean, from = 'easel') => { eyes[on ? 'add' : 'delete'](from); if (eyes.size > 0 !== seen) { seen = !seen; wake() } },
+    weights: () => net.weights,
     status: () => (!net.steps ? 'picking up a brush' : `step ${net.steps.toLocaleString('en')}, loss ${avg.toFixed(4)}, ${still || fresh > ENOUGH ? 'resting' : 'learning'}`),
   }
 }
