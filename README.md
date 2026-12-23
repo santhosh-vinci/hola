@@ -15,7 +15,7 @@ The look comes from a watercolour of birds on power lines. `src/scroll.ts` is on
 - **Listening**: what is playing, from the public ListenBrainz API, checked every 45 seconds.
 - **Notes**: a pixelled Mona Lisa (public domain) at a mirror. Slide across to walk her into it. One note at a time beside her.
 - **Terminal**: an ASCII banner and real commands (`help` lists them). Moods like `vibe midnight` restyle the site by keyword matching, not a model.
-- **The small man on the line** walks as far as you have read. The marks are the menu. A dinosaur is close behind; tap it to see what it really is. The list is in `src/chase.ts`.
+- **The small man on the line** walks as far as you have read. The marks are the menu. A dinosaur is close behind; tap it to see what it really is. The list is in `src/chase.ts`. The dinosaur is Chromium's own, under its BSD licence (`public/licenses/chromium.txt`).
 
 ## Make it yours
 
