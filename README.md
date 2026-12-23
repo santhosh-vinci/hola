@@ -7,6 +7,7 @@ The look comes from a watercolour of birds on power lines. `src/scroll.ts` is on
 - **Painting**: a small neural network, written by hand in `src/net.ts`, copies the painting while you watch. Scrolling opens it to the full screen and slides the original over it. Visitors can paint on the original and the network follows. The caption's top edge is its real loss curve.
 - **Attention**: point at a word under the painting and wires run to the words it leans on. The weights are set by hand in `src/attention.ts`; change them with the sentence.
 - **Weights**: the strip at the very end is the network itself, one square for each of its 3,643 weights, still learning.
+- **Work**: projects from `src/me.ts`, each beside a toy version of its idea (`src/work.ts`).
 - **Birds**: `src/wires.ts`. They leave when the pointer comes close, and come back.
 - **Gallery**: every picture from Drive, pegged to a wire that scrolling pulls past.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.
@@ -20,7 +21,7 @@ The look comes from a watercolour of birds on power lines. `src/scroll.ts` is on
 Everything personal is in `src/me.ts`:
 
 - `paintings`: put images in `public/art/` and list them. They join the gallery, and the network learns to copy them.
-- `projects`: listed under the introduction once there is one.
+- `projects`, `stack`: the Work section. It hides when there are none.
 - `listenbrainz`: your ListenBrainz username. The record stays quiet until it is set.
 - `notes`, `links`: the notes and the top corner.
 
@@ -41,7 +42,7 @@ near: gallery
 First paragraph.
 ```
 
-`near` decides which part of the page the small link sits in: `about`, `gallery`, `sketches`, `listening` or `notes` (`about` if left out). `link` is that link's text; without it the title is used. Pictures for a post go in `public/blog/` and are written as `![what it shows](./name.jpg)`.
+`near` decides which part of the page the small link sits in: `about`, `work`, `gallery`, `sketches`, `listening` or `notes` (`about` if left out). `link` is that link's text; without it the title is used. Pictures for a post go in `public/blog/` and are written as `![what it shows](./name.jpg)`.
 
 ## Pictures from Google Drive
 

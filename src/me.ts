@@ -11,11 +11,15 @@ export const me = {
   // The network on the easel learns to copy paintings from either place.
   paintings: [] as { src: string; title: string; note: string }[],
 
-  // Applied AI work and vibe-coded things, e.g.
-  // { title: 'Name', what: 'What it does, for whom.', href: 'https://…' }
-  projects: [] as { title: string; what: string; href?: string }[],
+  // Work. `toy` is the small demo beside it: ask, match or forms (src/work.ts). Leave it out for text only.
+  stack: 'Python and FastAPI behind them, React and Vite in front.',
+  projects: [
+    { title: 'On-prem RAG for sales', what: 'The sales team asks a question and gets an answer from their own documents. It runs in production on an on-premises server with a local model, so the data stays in-house.', toy: 'ask', hint: 'Try a toy one. It only knows this page.' },
+    { title: 'RegiGuard', what: 'Takes batches of photos from registration applications and uses facial recognition to find candidates who registered more than once.', toy: 'match', hint: 'These faces are made up, one pixel at a time.' },
+    { title: 'Dynamic form builder', what: 'Reads the Excel SOW a client sends, turns it into JSON, and builds the form from that JSON.', toy: 'forms', hint: 'Change the sheet and the form follows.' },
+  ] as { title: string; what: string; href?: string; toy?: 'ask' | 'match' | 'forms'; hint?: string }[],
 
-  // The mirror-written notebook.
+  // The notes beside the Mona Lisa.
   notes: [
     'A model is a painter who has seen everything and been nowhere.',
     'Underpainting is a prior. Get the big shapes right and the details have somewhere to sit.',

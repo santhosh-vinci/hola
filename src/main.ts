@@ -14,22 +14,18 @@ import { depixel } from './sprites'
 import { tallies } from './tallies'
 import { terminal } from './terminal'
 import { weights } from './weights'
+import { work } from './work'
 
 const $ = (id: string) => document.getElementById(id)!
 document.documentElement.classList.toggle('still', still)
 
 for (const l of me.links) { const a = document.createElement('a'); a.href = l.href; a.rel = 'me'; a.textContent = l.label; $('links').append(a) }
-for (const p of me.projects) {
-  const li = document.createElement('li'), t = document.createElement(p.href ? 'a' : 'b'), what = document.createElement('span')
-  t.textContent = p.title; what.textContent = p.what
-  if (p.href) t.setAttribute('href', p.href)
-  li.append(t, what); $('projects').append(li); $('projects').hidden = false
-}
-
-const stops: [string, string][] = [['easel', 'Painting'], ['about', 'About'], ...(sections.length ? [['gallery', 'Gallery'] as [string, string]] : []), ['sketches', 'Sketches'], ['records', 'Listening'], ['notebook', 'Notes'], ['terminal', 'Terminal']]
+const stops: [string, string][] = [['easel', 'Painting'], ['about', 'About'], ...(me.projects.length ? [['work', 'Work'] as [string, string]] : []), ...(sections.length ? [['gallery', 'Gallery'] as [string, string]] : []), ['sketches', 'Sketches'], ['records', 'Listening'], ['notebook', 'Notes'], ['terminal', 'Terminal']]
+$('stack').textContent = me.stack
 depixel($('logo') as HTMLCanvasElement, still)
 const art = easel(still)
 opening(art)
+work()
 statement()
 gallery()
 tallies()

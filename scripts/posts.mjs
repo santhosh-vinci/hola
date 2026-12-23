@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { marked } from 'marked'
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-const NEAR = ['about', 'gallery', 'sketches', 'listening', 'notes']
+const NEAR = ['about', 'work', 'gallery', 'sketches', 'listening', 'notes']
 
 const posts = []
 for (const file of (await readdir('posts')).filter((f) => f.endsWith('.md'))) {
