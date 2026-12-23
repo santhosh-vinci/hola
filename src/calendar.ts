@@ -15,6 +15,10 @@ type Plan = {
   pick?: (day: string) => void
 }
 
+/** A square's fill for a count: four steps of ink, the darkest for the busiest day. */
+export const ink = (n: number, most: number) => `color-mix(in srgb,var(--ink) ${28 + Math.ceil((n / most) * 4) * 18}%,var(--paper))`
+export const plural = (n: number, one: string) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`
+
 /** Draws from one day to another, both UTC midnights. */
 export function calendar(into: Element, from: number, to: number, plan: Plan) {
   const start = from - new Date(from).getUTCDay() * DAY, weeks = Math.floor((to - start) / DAY / 7) + 1

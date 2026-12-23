@@ -43,6 +43,8 @@ jobs:
         run: node scripts/github.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Fetch the listening calendar
+        run: node scripts/listens.mjs
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

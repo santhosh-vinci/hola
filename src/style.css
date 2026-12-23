@@ -55,8 +55,9 @@ header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-con
 .days{display:block;width:100%;overflow:visible}.days rect{fill:color-mix(in srgb,var(--ink) 9%,var(--paper));transition:fill .5s}.days .open{cursor:pointer}
 .days rect:hover{stroke:var(--ink);stroke-width:1.5}
 .days g{animation:tick .5s calc(var(--w)*14ms) var(--out) backwards}
+.drawn .days g{animation:none}
 @keyframes tick{from{opacity:0;transform:translateY(-14px)}}
-#commits{margin-top:9svh;max-width:530px;font-size:16px;color:var(--soft)}#commits p{margin-top:10px;font-variant-numeric:tabular-nums}#commits a{color:var(--ink)}
+.mini{margin-top:9svh;max-width:530px;font-size:16px;color:var(--soft)}.mini p{margin-top:10px;font-variant-numeric:tabular-nums}.mini a{color:var(--ink)}
 #about .near{margin-top:6px}
 #tally{position:absolute;z-index:1;left:var(--gutter);right:var(--gutter);bottom:66px;display:flex;align-items:flex-end;gap:10px 30px;font-size:16px;color:var(--soft)}
 #tally .grid{flex:0 1 476px}#tally .words{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;margin-bottom:-12px}
@@ -100,7 +101,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.5}
 #recent{margin-top:11svh}
 #recent li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:4px 28px;padding:15px 0;border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
 #recent li>span{display:contents}#recent b{font-weight:500}#recent time{color:var(--soft)}
-#lb{margin-top:30px}
+#lb{margin-top:6px}#heard{margin-top:7svh}
 
 #notebook{padding:13svh var(--gutter);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,90px);align-items:center}
 #mona{display:block;width:100%;image-rendering:pixelated;cursor:ew-resize;touch-action:pan-y;background:linear-gradient(var(--ink),var(--ink)) 50%/1px 100% no-repeat}

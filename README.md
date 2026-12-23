@@ -47,7 +47,7 @@ First paragraph.
 
 Two repository secrets turn it on: `GDRIVE_LOGIN` (the line printed by `scripts/drive-setup.sh`) and `GDRIVE_FOLDER` (the folder's link). Without them the site builds with no gallery. No key is stored anywhere: Google trusts this repository's own GitHub token (Workload Identity Federation). The run logs are public, so the script prints counts only.
 
-The calendar under the pictures uses the day each was made: the camera's date, else a date in the file name, else the oldest date Drive has. The one under the introduction is the public GitHub contribution calendar, saved by `scripts/github.mjs` in the same hourly run.
+The calendar under the pictures uses the day each was made: the camera's date, else a date in the file name, else the oldest date Drive has. The one under the introduction is the public GitHub contribution calendar, saved by `scripts/github.mjs` in the same hourly run. The one under the record counts songs per day (`scripts/listens.mjs`), and the page adds newer ones as they arrive.
 
 GitHub pauses scheduled runs after 60 days without a commit; the Actions tab has a button to turn them back on.
 

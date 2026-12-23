@@ -1,4 +1,4 @@
-import { calendar, niceDay, today } from './calendar'
+import { calendar, ink, niceDay, plural, today } from './calendar'
 import { everything, openPicture, sections } from './gallery'
 import { me } from './me'
 
@@ -8,7 +8,6 @@ const github = Object.values(import.meta.glob<{ total: number; days: [string, nu
 
 const DAY = 864e5, INKS = ['var(--blue)', 'var(--red)', 'var(--green)', 'var(--gold)']
 const count = (n: number, name: string) => `${n} ${n === 1 ? name.replace(/s$/i, '') : name}`.toLowerCase()
-const plural = (n: number, one: string) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`
 
 /** Pictures by the day they were made, under the wire they hang from. */
 function pictures() {
@@ -56,7 +55,7 @@ function commits() {
   const end = today()
   calendar(grid, end - 364 * DAY, end, {
     label: `Calendar of GitHub contributions: ${github.total} in the last year, on ${days.size} days`, out,
-    fills: (d) => { const n = days.get(d); return n ? [`color-mix(in srgb,var(--ink) ${28 + Math.ceil((n / most) * 4) * 18}%,var(--paper))`] : [] },
+    fills: (d) => { const n = days.get(d); return n ? [ink(n, most)] : [] },
     say: (d) => `${plural(days.get(d) ?? 0, 'contribution')} on ${niceDay(d)}`,
   })
   box.append(grid, out)

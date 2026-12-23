@@ -23,6 +23,10 @@ payload.listens[0]?.track_metadata.track_name // undefined when it is quiet
 
 A second request, to `/listens`, brings the last few songs for the list underneath.
 
+## The little squares
+
+Under the list is a square for each day, darker when I played more. Counting a year of songs in your browser would be a lot of downloading, so an hourly job on GitHub does the counting and saves only the numbers. The page then adds anything newer, so today's square keeps up.
+
 ## The parts that took longer
 
 **Asking politely.** The page asks every 45 seconds, and stops while the tab is in the background. Nobody needs to know what I am listening to in a tab they are not looking at.

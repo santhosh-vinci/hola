@@ -1,3 +1,4 @@
+import { heard } from './heard'
 import { me } from './me'
 
 /** What I am listening to, from ListenBrainz's public API: https://listenbrainz.readthedocs.io */
@@ -21,6 +22,8 @@ export function records() {
   const title = $('song').firstChild as Text
   const deck = $('turntable'), cover = $('cover'), user = me.listenbrainz.trim()
   let now: Listen | undefined, recent: Listen[] = [], problem = '', loaded = 0, busy = false
+
+  const squares = heard()
 
   /** Tries three times: a single dropped connection should not empty the turntable. */
   const get = async (what: string, tries = 3): Promise<Listen[]> => {
@@ -64,13 +67,14 @@ export function records() {
   async function load() {
     if (!user || busy || Date.now() - loaded < EVERY - 1000) return
     busy = true
-    const [playing, past] = await Promise.allSettled([get('playing-now'), get('listens?count=6')])
+    const [playing, past] = await Promise.allSettled([get('playing-now'), get('listens?count=25')])
     // Keep the last songs on show, but never claim a stale one is still playing.
     now = playing.status === 'fulfilled' ? playing.value[0] : undefined
     if (past.status === 'fulfilled') recent = past.value
     problem = past.status === 'rejected' ? 'I could not reach ListenBrainz. It will try again in a minute.' : ''
     loaded = Date.now(); busy = false
     show()
+    squares(recent.map((l) => l.listened_at ?? 0))
   }
 
   if (user) {
