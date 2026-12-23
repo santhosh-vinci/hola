@@ -3,7 +3,7 @@ export const me = {
   links: [{ label: 'GitHub', href: 'https://github.com/santhosh-vinci' }] as { label: string; href: string }[],
 
   // Your ListenBrainz username. The turntable stays quiet until this is filled in.
-  listenbrainz: '',
+  listenbrainz: 'sandy_vinci01',
 
   // Photos or scans of real paintings. Put files in public/art/ and list them, e.g.
   // { src: './art/blue-door.jpg', title: 'Blue door', note: 'Gouache, 2026' }

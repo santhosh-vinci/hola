@@ -22,10 +22,17 @@ export function records() {
   const deck = $('turntable'), cover = $('cover'), user = me.listenbrainz.trim()
   let now: Listen | undefined, recent: Listen[] = [], problem = '', loaded = 0, busy = false
 
-  const get = async (what: string): Promise<Listen[]> => {
-    const r = await fetch(`${API}${encodeURIComponent(user)}/${what}`, { signal: AbortSignal.timeout(10_000) })
-    if (!r.ok) throw new Error(String(r.status))
-    return (await r.json()).payload.listens
+  /** Tries three times: a single dropped connection should not empty the turntable. */
+  const get = async (what: string, tries = 3): Promise<Listen[]> => {
+    try {
+      const r = await fetch(`${API}${encodeURIComponent(user)}/${what}`, { signal: AbortSignal.timeout(10_000) })
+      if (!r.ok) throw new Error(String(r.status))
+      return (await r.json()).payload.listens
+    } catch (e) {
+      if (tries <= 1) throw e
+      await new Promise((ok) => setTimeout(ok, 1500))
+      return get(what, tries - 1)
+    }
   }
 
   function show() {
@@ -57,14 +64,11 @@ export function records() {
   async function load() {
     if (!user || busy || Date.now() - loaded < EVERY - 1000) return
     busy = true
-    try {
-      const [playing, past] = await Promise.all([get('playing-now'), get('listens?count=6')])
-      now = playing[0]; recent = past; problem = ''
-    } catch {
-      // Keep the last songs on show, but never claim a stale one is still playing.
-      now = undefined
-      problem = 'I could not reach ListenBrainz. It will try again in a minute.'
-    }
+    const [playing, past] = await Promise.allSettled([get('playing-now'), get('listens?count=6')])
+    // Keep the last songs on show, but never claim a stale one is still playing.
+    now = playing.status === 'fulfilled' ? playing.value[0] : undefined
+    if (past.status === 'fulfilled') recent = past.value
+    problem = past.status === 'rejected' ? 'I could not reach ListenBrainz. It will try again in a minute.' : ''
     loaded = Date.now(); busy = false
     show()
   }
