@@ -1,6 +1,6 @@
 /** Everything personal lives here. Empty lists hide their section. */
 export const me = {
-  links: [{ label: 'GitHub', href: 'https://github.com/santhosh-vinci' }] as { label: string; href: string }[],
+  links: [{ label: 'GitHub', href: 'https://github.com/santhosh-vinci' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/santhosh-davinci' }] as { label: string; href: string }[],
 
   // Your ListenBrainz username. The record stays quiet until this is filled in.
   listenbrainz: 'sandy_vinci01',

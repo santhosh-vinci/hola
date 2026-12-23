@@ -9,7 +9,7 @@ The look comes from a watercolour of birds on power lines. `src/scroll.ts` is on
 - **Gallery**: every picture from Drive, pegged to a wire that scrolling pulls past.
 - **Sketches**: line drawings with a temperature slider. Turn it up and the hand grows extra fingers.
 - **Listening**: what is playing, from the public ListenBrainz API, checked every 45 seconds.
-- **Notes**: Leonardo-style mirror writing that turns round as you reach it.
+- **Notes**: Leonardo-style mirror writing, one note at a time, read by sliding a mirror across it.
 - **Terminal**: an ASCII banner and real commands (`help` lists them). Moods like `vibe midnight` restyle the site by keyword matching, not a model.
 - **The small man on the line** walks as far as you have read. The marks are the menu.
 

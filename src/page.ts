@@ -68,26 +68,57 @@ export function statement() {
   })
 }
 
-/** Notes in mirror writing. Each turns round as it reaches the middle of the screen. */
+/** One note at a time, in mirror writing. A thin mirror slides across; behind it the words read the right way. */
 export function notebook() {
-  const box = $('notes')
-  for (const n of me.notes) { const p = document.createElement('p'); p.textContent = n; if (still) p.className = 'read'; box.append(p) }
-  if (still) return
-  const seen = new IntersectionObserver((all) => all.forEach((e) => e.target.classList.toggle('read', e.isIntersecting)), { rootMargin: '-22% 0px -34% 0px' })
-  for (const p of box.children) seen.observe(p)
+  const box = $('notes'), next = $('next-note')
+  const notes = me.notes.map((n) => {
+    const d = document.createElement('div'), read = document.createElement('p'), back = document.createElement('p')
+    read.textContent = back.textContent = n; back.ariaHidden = 'true'
+    d.append(read, back); box.append(d)
+    return d
+  })
+  const glass = document.createElement('i')
+  box.append(glass)
+  let at = 0, m = still ? 1 : 0, to = m, pace = 0.035, turning = false
+  const show = () => { notes.forEach((d, i) => { d.inert = i !== at; d.classList.toggle('open', i === at) }); $('which').textContent = `${at + 1} of ${notes.length}` }
+  const set = () => box.style.setProperty('--m', `${(m * 100).toFixed(2)}%`)
+  show(); set()
+  next.hidden = notes.length < 2
+  const turn = () => { at = (at + 1) % notes.length; show() }
+  if (still) { next.onclick = turn; return }
+  next.onclick = () => { if (!turning) { turning = true; to = 0; pace = 0.14 } }
+  const slide = (e: PointerEvent) => { if (turning) return; const r = box.getBoundingClientRect(); to = clamp((e.clientX - r.left) / r.width); pace = 0.16 }
+  box.addEventListener('pointermove', slide)
+  box.addEventListener('pointerdown', slide)
+  box.addEventListener('pointerleave', () => { if (!turning) { to = 1; pace = 0.05 } })
+  // It opens by itself the first time you arrive.
+  new IntersectionObserver((all, seen) => { if (all.some((e) => e.isIntersecting)) { to = 1; seen.disconnect() } }, { rootMargin: '0px 0px -25% 0px' }).observe(box)
+  onFrame(() => {
+    if (turning && m < 0.01) { turning = false; turn(); to = 1; pace = 0.05 }
+    if (Math.abs(to - m) < 0.0005) return
+    m += (to - m) * pace
+    if (Math.abs(to - m) < 0.002) m = to
+    set()
+  })
 }
 
 /** The thin line at the foot of the page. I walk along it as you read; its stops are the menu. */
 export function walker(stops: [string, string][]) {
   const el = $('walker') as HTMLCanvasElement, c = el.getContext('2d')!, box = $('stops')
   const links = stops.map(([id, label]) => { const a = document.createElement('a'); a.href = `#${id}`; a.textContent = label; box.append(a); return { a, el: $(id) } })
-  const place = () => { const all = document.documentElement.scrollHeight - innerHeight; for (const l of links) l.a.style.left = `${clamp((l.el.getBoundingClientRect().top + scrollY) / all) * 100}%` }
+  // Marks are evenly spaced whatever the sections' lengths, and the walk between two marks is stretched to fit.
+  const last = links.length - 1
+  let tops: number[] = [], all = 1
+  links.forEach((l, i) => { l.a.style.left = `${(i / last) * 100}%` })
+  const place = () => { all = Math.max(1, document.documentElement.scrollHeight - innerHeight); tops = links.map((l, i) => (i === last ? all : Math.min(all, l.el.getBoundingClientRect().top + scrollY))) }
+  const along = (y: number) => { let i = 0; while (i < last - 1 && y >= tops[i + 1]) i++; return clamp((i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]))) / last) }
+  place()
   new ResizeObserver(place).observe(document.body)
   let left = false, stride = 0, shown = '', here: Element | null = null
   onFrame((page, v, t) => {
     if (Math.abs(v) > 0.4) { left = v < 0; stride += Math.abs(v) * 0.02 }
     const walking = Math.abs(v) > 0.4, step = Math.floor(stride) % 2, blink = !still && t % 3.7 < 0.13, bob = walking ? step : !still && Math.sin(t * 2.4) > 0.6 ? 1 : 0
-    el.style.setProperty('--at', String(page))
+    el.style.setProperty('--at', String(along(page * all)))
     const key = `${left}${walking}${step}${blink}${bob}`
     if (key !== shown) {
       shown = key
