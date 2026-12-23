@@ -12,11 +12,11 @@ export const me = {
   paintings: [] as { src: string; title: string; note: string }[],
 
   // Work. `toy` is the small demo beside it: ask, match or forms (src/work.ts). Leave it out for text only.
-  stack: 'Python and FastAPI behind them, React and Vite in front.',
+  stack: 'Give me whatever stack. GPT and Claude are with me.',
   projects: [
-    { title: 'On-prem RAG for sales', what: 'The sales team asks a question and gets an answer from their own documents. It runs in production on an on-premises server with a local model, so the data stays in-house.', toy: 'ask', hint: 'Try a toy one. It only knows this page.' },
+    { title: 'GraphMate', what: 'RAG for a sales team. They ask a question and get an answer from their own documents. It runs in production on an on-premises server with a local model, so the data stays in-house.', toy: 'ask', hint: 'Try a toy one. It only knows this page.' },
     { title: 'RegiGuard', what: 'Takes batches of photos from registration applications and uses facial recognition to find candidates who registered more than once.', toy: 'match', hint: 'These faces are made up, one pixel at a time.' },
-    { title: 'Dynamic form builder', what: 'Reads the Excel SOW a client sends, turns it into JSON, and builds the form from that JSON.', toy: 'forms', hint: 'Change the sheet and the form follows.' },
+    { title: 'FormCraft', what: 'A dynamic form builder. It reads the Excel SOW a client sends, turns it into JSON, and builds the form from that JSON.', toy: 'forms', hint: 'Change the sheet and the form follows.' },
   ] as { title: string; what: string; href?: string; toy?: 'ask' | 'match' | 'forms'; hint?: string }[],
 
   // The notes beside the Mona Lisa.
