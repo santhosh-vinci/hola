@@ -68,38 +68,55 @@ export function statement() {
   })
 }
 
-/** One note at a time, in mirror writing. A thin mirror slides across; behind it the words read the right way. */
+/** The Mona Lisa at a mirror. Sliding across walks her into it, so she can be made perfectly symmetrical. */
+function mona() {
+  const el = $('mona') as HTMLCanvasElement, c = el.getContext('2d')!, W = el.width / 2, H = el.height
+  const img = new Image(), tiny = document.createElement('canvas'), t = tiny.getContext('2d')!
+  let in_ = W, to = W, sharp = still ? 1 : 0, seen = still, shown = ''
+  c.imageSmoothingEnabled = false
+  const draw = (blink: boolean) => {
+    const n = Math.round(in_), grain = sharp >= 1 ? W : Math.max(4, Math.round(W * sharp ** 2)), key = `${n} ${grain} ${blink}`
+    if (key === shown || !img.naturalWidth) return
+    shown = key
+    tiny.width = grain; tiny.height = Math.round((grain * H) / W)
+    t.imageSmoothingEnabled = grain < W
+    c.clearRect(0, 0, W * 2, H)
+    const half = (shut: boolean) => {
+      t.drawImage(img, 0, 0, tiny.width, tiny.height)
+      // Closed eyes are the row of cheek below them, pulled up.
+      if (shut && grain === W) for (const [x, y, w] of EYES) t.drawImage(img, x, y + 3, w, 1, x, y, w, 2)
+      c.drawImage(tiny, 0, 0, (n / W) * grain, tiny.height, W - n, 0, n, H)
+    }
+    half(false)
+    c.save(); c.translate(W * 2, 0); c.scale(-1, 1); half(blink); c.restore()
+  }
+  img.onload = () => { shown = ''; draw(false) }
+  img.src = './mona.png'
+  if (still) return
+  const slide = (e: PointerEvent) => { const r = el.getBoundingClientRect(); to = W * mix(0.3, 1, clamp(Math.abs((e.clientX - r.left) / r.width - 0.5) * 2)) }
+  el.addEventListener('pointermove', slide)
+  el.addEventListener('pointerdown', slide)
+  el.addEventListener('pointerleave', () => { to = W })
+  new IntersectionObserver((all, o) => { if (all.some((e) => e.isIntersecting)) { seen = true; o.disconnect() } }, { threshold: 0.35 }).observe(el)
+  onFrame((_, __, time) => {
+    if (!seen) return
+    sharp = Math.min(1, sharp + 0.011)
+    in_ += (to - in_) * 0.1
+    draw(time % 5.3 < 0.16) // only the one in the mirror blinks
+  })
+}
+const EYES = [[27, 22, 5], [36, 22, 8]] as const
+
+/** The mirror, and one note at a time beside it. */
 export function notebook() {
+  mona()
   const box = $('notes'), next = $('next-note')
-  const notes = me.notes.map((n) => {
-    const d = document.createElement('div'), read = document.createElement('p'), back = document.createElement('p')
-    read.textContent = back.textContent = n; back.ariaHidden = 'true'
-    d.append(read, back); box.append(d)
-    return d
-  })
-  const glass = document.createElement('i')
-  box.append(glass)
-  let at = 0, m = still ? 1 : 0, to = m, pace = 0.035, turning = false
-  const show = () => { notes.forEach((d, i) => { d.inert = i !== at; d.classList.toggle('open', i === at) }); $('which').textContent = `${at + 1} of ${notes.length}` }
-  const set = () => box.style.setProperty('--m', `${(m * 100).toFixed(2)}%`)
-  show(); set()
+  const notes = me.notes.map((n) => { const p = document.createElement('p'); p.textContent = n; box.append(p); return p })
+  let at = 0
+  const show = () => { notes.forEach((p, i) => { p.ariaHidden = String(i !== at); p.classList.toggle('open', i === at) }); $('which').textContent = `${at + 1} of ${notes.length}` }
+  show()
   next.hidden = notes.length < 2
-  const turn = () => { at = (at + 1) % notes.length; show() }
-  if (still) { next.onclick = turn; return }
-  next.onclick = () => { if (!turning) { turning = true; to = 0; pace = 0.14 } }
-  const slide = (e: PointerEvent) => { if (turning) return; const r = box.getBoundingClientRect(); to = clamp((e.clientX - r.left) / r.width); pace = 0.16 }
-  box.addEventListener('pointermove', slide)
-  box.addEventListener('pointerdown', slide)
-  box.addEventListener('pointerleave', () => { if (!turning) { to = 1; pace = 0.05 } })
-  // It opens by itself the first time you arrive.
-  new IntersectionObserver((all, seen) => { if (all.some((e) => e.isIntersecting)) { to = 1; seen.disconnect() } }, { rootMargin: '0px 0px -25% 0px' }).observe(box)
-  onFrame(() => {
-    if (turning && m < 0.01) { turning = false; turn(); to = 1; pace = 0.05 }
-    if (Math.abs(to - m) < 0.0005) return
-    m += (to - m) * pace
-    if (Math.abs(to - m) < 0.002) m = to
-    set()
-  })
+  next.onclick = () => { at = (at + 1) % notes.length; show() }
 }
 
 /** The thin line at the foot of the page. I walk along it as you read; its stops are the menu. */

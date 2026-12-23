@@ -88,13 +88,12 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.5}
 #recent li>span{display:contents}#recent b{font-weight:500}#recent time{color:var(--soft)}
 #lb{margin-top:30px}#lb a{display:inline-block;padding:10px 0}
 
-#notebook{padding:13svh var(--gutter)}
+#notebook{padding:13svh var(--gutter);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,90px);align-items:center}
+#mona{display:block;width:100%;image-rendering:pixelated;cursor:ew-resize;touch-action:pan-y;background:linear-gradient(var(--ink),var(--ink)) 50%/1px 100% no-repeat}
 #notebook h2{font:500 17px/1.4 var(--body);max-width:24em;color:var(--soft)}
-#notes{--m:100%;position:relative;display:grid;margin:5svh 0 3svh;max-width:1080px;cursor:ew-resize;touch-action:pan-y;user-select:none}
-#notes div{grid-area:1/1;display:grid;visibility:hidden}#notes .open{visibility:visible}
-#notes p{grid-area:1/1;font:500 calc(clamp(25px,3.3vw,50px)*var(--loud))/1.22 var(--hand);letter-spacing:-.015em;text-wrap:balance;clip-path:inset(-.3em calc(100% - var(--m)) -.3em 0)}
-#notes p+p{transform:scaleX(-1);clip-path:inset(-.3em var(--m) -.3em 0);color:color-mix(in srgb,var(--ink) 38%,var(--paper))}
-#notes i{position:absolute;left:var(--m);top:-14px;bottom:-14px;width:1px;background:var(--ink)}
+#notes{display:grid;margin:4svh 0 2svh}
+#notes p{grid-area:1/1;font:600 calc(clamp(30px,3.5vw,56px)*var(--loud))/1 var(--display);font-variation-settings:'ELGR' 1,'ELSH' 2;text-wrap:balance;opacity:0;visibility:hidden;translate:0 14px;transition:opacity .25s,translate .25s,visibility 0s .25s}
+#notes .open{opacity:1;visibility:visible;translate:none;transition:opacity .7s .2s var(--out),translate .7s .2s var(--out)}
 .turn{display:flex;gap:22px;align-items:center}#which{color:var(--soft);font-variant-numeric:tabular-nums}
 
 #terminal{padding:20svh var(--gutter) 10svh;font:15px/1.65 var(--mono);min-height:100svh}
@@ -138,6 +137,7 @@ nav{position:fixed;z-index:10;left:0;right:0;bottom:0;height:var(--foot);padding
 .messy #wall figure:nth-child(odd){rotate:-7deg}.messy #wall figure:nth-child(even){rotate:6deg}.messy #notes{rotate:-2deg}.messy #statement{rotate:-1.5deg}.messy h2{rotate:2deg}
 
 @media(max-width:760px){
+#notebook{grid-template-columns:minmax(0,1fr)}
 #wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
 .dial{grid-template-columns:minmax(0,1fr)}
 .who,.what{bottom:auto;top:calc(81% + 16px);font-size:16px;max-width:calc(50% - var(--gutter) - 8px)}
