@@ -51,7 +51,7 @@ Only the day is kept.
 
 ## Videos too
 
-The same folders take videos. The job turns each one into a smaller MP4 that every browser can play, without the location, and keeps the result so it only does the work once. On the wall a few seconds play silently; open one for the rest, with sound. Anything past three minutes is cut.
+The same folders take videos. The job turns each one into a smaller MP4 that every browser can play, without the location, and keeps the result so it only does the work once. On the wall they play silently; open one for the sound. Anything past three minutes is cut.
 
 ## What I would tell you before you copy this
 

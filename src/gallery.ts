@@ -27,7 +27,7 @@ export function gallery() {
   const room = $('gallery'), hang = $('hang'), wire = document.querySelector('#line path')!, stage = hang.parentElement!
   room.hidden = false
   let k = 0
-  // Videos play a few silent seconds while they are on screen.
+  // Videos play silently while they are on screen.
   const seen = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
     const v = target as HTMLVideoElement
     if (isIntersecting) v.play().catch(() => {}); else v.pause()

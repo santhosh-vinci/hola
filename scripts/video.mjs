@@ -1,6 +1,6 @@
 /**
  * Turns whatever a phone records into something every browser plays: H.264 in an MP4, at most 1280 px,
- * with no metadata (so no GPS), plus a still and a few silent seconds for the wall.
+ * with no metadata (so no GPS), plus a still and a small silent copy for the wall.
  */
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -9,8 +9,10 @@ import sharp from 'sharp'
 
 const run = promisify(execFile)
 export const LONGEST = 180
+/** The wall plays a video whole, at its own speed, up to this many seconds. */
+const ON_THE_WALL = 60
 /** Change this when the settings below change, so old copies are not reused. */
-export const RECIPE = 'v1'
+export const RECIPE = 'v2'
 let ready
 
 /** GitHub's machines come without ffmpeg. It is fetched only when there is something new to convert. */
@@ -39,7 +41,7 @@ export async function convert(input, base, minutes = 8) {
   await ff(['-i', input, '-map', `0:${film.index}`, '-map', '0:a:0?', '-t', String(LONGEST), '-vf', fit(1280), ...h264(25, '2500k'), '-c:a', 'aac', '-b:a', '112k', '-ac', '2', ...clean, `${base}.mp4`])
   // A second in, where phones have usually found their focus.
   const at = String(Math.min(1, long / 3))
-  await ff(['-ss', at, '-i', `${base}.mp4`, '-t', '6', '-an', '-vf', "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)'", ...h264(29, '900k'), ...clean, `${base}-l.mp4`])
+  await ff(['-i', `${base}.mp4`, '-t', String(ON_THE_WALL), '-an', '-vf', "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)'", ...h264(29, '900k'), ...clean, `${base}-l.mp4`])
   await ff(['-ss', at, '-i', `${base}.mp4`, '-frames:v', '1', '-update', '1', `${base}.png`])
   const still = sharp(await readFile(`${base}.png`)), big = await still.clone().webp({ quality: 82 }).toFile(`${base}.webp`)
   await still.clone().resize(640, 960, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${base}-s.webp`)
