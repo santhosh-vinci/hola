@@ -63,6 +63,8 @@ async function children(id, headers) {
 /** "blue_door-final.jpg" → "Blue door final"; a camera's own name (IMG_2041) says nothing, so it is dropped. */
 export function title(name) {
   const t = name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+  // Phones and apps name files with long codes: 6B1B555C-02F6-4513-…
+  if (/^[\da-f]{8}( [\da-f]{4}){3} [\da-f]{12}\b/i.test(t) || /^(?=.*\d)[\da-f]{16,}$/i.test(t)) return ''
   if (/^(img|dsc[nf]?|pxl|mvimg|screenshot|whatsapp image|image|photo|picture)?[\s\d.()]*(wa\d+|at [\d. apm]+)?$/i.test(t)) return ''
   return t[0].toUpperCase() + t.slice(1)
 }

@@ -95,7 +95,8 @@ header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-con
 #tally button{padding:0 6px 0 0;margin-right:10px;background:none}#tally [aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 #tally .near{margin-left:auto;color:var(--ink)}
 
-#line{position:absolute;left:0;top:11svh;width:100%;height:160px;overflow:visible}
+#hang img{box-shadow:0 0 0 1px #0000001a}
+#line{z-index:1;pointer-events:none;position:absolute;left:0;top:11svh;width:100%;height:160px;overflow:visible}
 #line path{fill:none;stroke:currentColor;stroke-width:1.1}
 #hang{--tall:clamp(200px,50svh,600px);position:absolute;left:0;top:calc(11svh - 6px);display:flex;align-items:flex-start;gap:clamp(26px,5vw,88px);width:max-content;padding:0 12vw;will-change:transform}
 #hang h3{font:800 calc(clamp(84px,15vw,250px)*var(--loud))/.8 var(--display);padding:16svh 2vw 0 0;transform-origin:50% 0}
