@@ -49,6 +49,10 @@ Under the pictures is a grid with a square for each day. The job asks when each 
 
 Only the day is kept.
 
+## Videos too
+
+The same folders take videos. The job turns each one into a smaller MP4 that every browser can play, without the location, and keeps the result so it only does the work once. On the wall a few seconds play silently; open one for the rest, with sound. Anything past three minutes is cut.
+
 ## What I would tell you before you copy this
 
 - It is not instant. A new picture can take an hour, or longer when GitHub is busy.

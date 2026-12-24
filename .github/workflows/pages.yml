@@ -23,7 +23,7 @@ jobs:
     # Follows the default branch, whatever it is called.
     if: github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -34,11 +34,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch pictures from Drive
+      # Converted videos, so each is converted only once.
+      - uses: actions/cache/restore@v4
+        id: kept
+        with:
+          path: .cache/video
+          key: videos-none
+          restore-keys: videos-
+      - name: Fetch pictures and videos from Drive
+        id: drive
         run: node scripts/drive.mjs
         env:
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
           GDRIVE_FOLDER: ${{ secrets.GDRIVE_FOLDER }}
+      - uses: actions/cache/save@v4
+        if: steps.drive.outputs.videos && steps.kept.outputs.cache-matched-key != format('videos-{0}', steps.drive.outputs.videos)
+        continue-on-error: true
+        with:
+          path: .cache/video
+          key: videos-${{ steps.drive.outputs.videos }}
       - name: Fetch the contribution calendar
         run: node scripts/github.mjs
         env:

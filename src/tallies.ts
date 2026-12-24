@@ -1,5 +1,5 @@
 import { calendar, ink, niceDay, plural, today } from './calendar'
-import { everything, openPicture, sections } from './gallery'
+import { everything, openPicture, sections, type Picture } from './gallery'
 import { me } from './me'
 
 export type Post = { slug: string; title: string; date: string; near: string; link: string }
@@ -8,6 +8,12 @@ const github = Object.values(import.meta.glob<{ total: number; days: [string, nu
 
 const DAY = 864e5, INKS = ['var(--blue)', 'var(--red)', 'var(--green)', 'var(--gold)']
 const count = (n: number, name: string) => `${n} ${n === 1 ? name.replace(/s$/i, '') : name}`.toLowerCase()
+
+/** "5 photos", or "5 photos, 1 video" when a folder holds both. */
+const tell = (all: Picture[], name: string) => {
+  const films = /video|film|movie|clip/i.test(name) ? 0 : all.filter((p) => p.video).length, rest = all.length - films
+  return [rest && count(rest, name), films && plural(films, 'video')].filter(Boolean).join(', ')
+}
 
 /** Pictures by the day they were made, under the wire they hang from. */
 function pictures() {
@@ -18,13 +24,13 @@ function pictures() {
   sections.forEach((s, i) => {
     const w = document.createElement('span'), dot = document.createElement('i')
     dot.style.background = INKS[i % INKS.length]
-    w.append(dot, count(s.pictures.length, s.name)); out.append(w, ' ')
+    w.append(dot, tell(s.pictures, s.name)); out.append(w, ' ')
   })
-  const on = (day: string) => sections.map((s) => s.pictures.filter((p) => p.day === day).length)
+  const on = (day: string) => sections.map((s) => s.pictures.filter((p) => p.day === day))
   const draw = (from: number, to: number) => calendar(grid, from, to, {
-    label: `Calendar of when the pictures were made: ${sections.map((s) => count(s.pictures.length, s.name)).join(', ')}`, out,
-    fills: (d) => on(d).flatMap((n, i) => (n ? [INKS[i % INKS.length]] : [])),
-    say: (d) => { const n = on(d), some = n.flatMap((k, i) => (k ? [count(k, sections[i].name)] : [])); return `${some.join(' and ') || 'Nothing'} on ${niceDay(d)}` },
+    label: `Calendar of when the pictures were made: ${sections.map((s) => tell(s.pictures, s.name)).join(', ')}`, out,
+    fills: (d) => on(d).flatMap((n, i) => (n.length ? [INKS[i % INKS.length]] : [])),
+    say: (d) => { const n = on(d), some = n.flatMap((k, i) => (k.length ? [tell(k, sections[i].name)] : [])); return `${some.join(' and ') || 'Nothing'} on ${niceDay(d)}` },
     pick: (d) => openPicture(everything.findIndex((p) => p.day === d)),
   })
   const end = today(), start = end - 364 * DAY

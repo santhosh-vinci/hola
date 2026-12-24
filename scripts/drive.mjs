@@ -1,5 +1,5 @@
 /**
- * Copies pictures from one private Google Drive folder into the site at build time.
+ * Copies pictures and videos from one private Google Drive folder into the site at build time.
  * Each subfolder becomes a section. Needs GDRIVE_LOGIN and GDRIVE_FOLDER (see the README).
  *
  * There is no stored key. GitHub signs a short-lived token saying which repository is running, and
@@ -8,18 +8,25 @@
  * The logs of a public repository are public, so this prints counts only: no names, IDs or addresses.
  */
 import { createHash } from 'node:crypto'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { createWriteStream } from 'node:fs'
+import { appendFile, copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import sharp from 'sharp'
+import { convert, LONGEST, RECIPE } from './video.mjs'
 
 const OUT = 'public/drive', LIST = 'src/gallery.json'
 const MAX_FILES = 300, MAX_BYTES = 60e6
+// GitHub Pages holds 1 GB. Converted videos are kept between runs in KEPT, so each is converted once.
+const KEPT = '.cache/video', MAX_VIDEO = 2e9, MAX_ALL_VIDEO = 600e6, MINUTES = 12
 const FOLDER = 'application/vnd.google-apps.folder'
 class Problem extends Error {}
 
-async function call(url, options, what) {
+async function call(url, options, what, patience = 60_000) {
   for (let tries = 1; ; tries++) {
     let r
-    try { r = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) }) } catch { r = null }
+    try { r = await fetch(url, { ...options, signal: AbortSignal.timeout(patience) }) } catch { r = null }
     if (r?.ok) return r
     if (tries < 4 && (!r || r.status === 429 || r.status >= 500)) { await new Promise((ok) => setTimeout(ok, tries * 2000)); continue }
     throw new Problem(`${what} failed (${r ? `HTTP ${r.status}` : 'no answer'}).`)
@@ -65,7 +72,7 @@ export function title(name) {
   const t = name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
   // Phones and apps name files with long codes: 6B1B555C-02F6-4513-…
   if (/^[\da-f]{8}( [\da-f]{4}){3} [\da-f]{12}\b/i.test(t) || /^(?=.*\d)[\da-f]{16,}$/i.test(t)) return ''
-  if (/^(img|dsc[nf]?|pxl|mvimg|screenshot|whatsapp image|image|photo|picture)?[\s\d.()]*(wa\d+|at [\d. apm]+)?$/i.test(t)) return ''
+  if (/^(img|dsc[nf]?|pxl|mvimg|vid|mov|video|whatsapp video|screen ?recording|screenshot|whatsapp image|image|photo|picture)?[\s\d.()]*(wa\d+|at [\d. apm]+)?$/i.test(t)) return ''
   return t[0].toUpperCase() + t.slice(1)
 }
 
@@ -106,6 +113,42 @@ async function picture(file, headers) {
   } catch { return null }
 }
 
+const isVideo = (f) => f.mimeType.startsWith('video/') || (f.mimeType === 'application/octet-stream' && /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name))
+const films = { ok: 0, bytes: 0, cut: 0, later: 0, full: 0, used: new Set(), began: Date.now() }
+let queue = Promise.resolve()
+/** One at a time: a single conversion already uses the whole machine. */
+const video = (file, headers) => (queue = queue.then(() => film(file, headers)))
+
+async function film(file, headers) {
+  const name = createHash('sha256').update(`${RECIPE}${file.id}${file.md5Checksum}`).digest('hex').slice(0, 16), base = `${KEPT}/${name}`
+  let made = await readFile(`${base}.json`, 'utf8').then(JSON.parse, () => null)
+  if (!made) {
+    if (Number(file.size) > MAX_VIDEO) return null
+    if (Date.now() - films.began > MINUTES * 60e3) { films.later++; return undefined }
+    const raw = `${tmpdir()}/${name}`
+    const data = await call(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media&supportsAllDrives=true`, { headers }, 'Reading a video', 600_000)
+    try {
+      await pipeline(Readable.fromWeb(data.body), createWriteStream(raw))
+      made = await convert(raw, base)
+    } catch { return null } finally { await rm(raw, { force: true }); await rm(`${base}.png`, { force: true }) }
+  }
+  films.used.add(name)
+  const { size } = await stat(`${base}.mp4`)
+  if (films.bytes + size > MAX_ALL_VIDEO) { films.full++; return undefined }
+  films.bytes += size; films.ok++; films.cut += made.cut ? 1 : 0
+  await Promise.all(['.mp4', '-l.mp4', '.webp', '-s.webp'].map((end) => copyFile(base + end, `${OUT}/${name}${end}`)))
+  const [how, day] = madeOn({ ...file, imageMediaMetadata: { time: made.time } })
+  dated[how]++
+  return { day, src: `./drive/${name}.webp`, small: `./drive/${name}-s.webp`, video: `./drive/${name}.mp4`, loop: `./drive/${name}-l.mp4`, w: made.w, h: made.h, title: title(file.name), note: (file.description ?? '').trim().slice(0, 300) }
+}
+
+/** Forgets videos that left the folder, and tells the workflow which set it has now. */
+async function tidy() {
+  for (const f of await readdir(KEPT)) if (!films.used.has(f.slice(0, 16))) await rm(`${KEPT}/${f}`)
+  const key = films.used.size ? createHash('sha256').update([...films.used].sort().join()).digest('hex').slice(0, 20) : ''
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `videos=${key}\n`)
+}
+
 async function main() {
   const { GDRIVE_LOGIN, GDRIVE_FOLDER } = process.env
   await rm(OUT, { recursive: true, force: true })
@@ -121,26 +164,31 @@ async function main() {
     throw new Problem(`${e.message} Share the folder with the service account's address as Viewer, and check the Drive API is turned on.`)
   }
   await mkdir(OUT, { recursive: true })
+  await mkdir(KEPT, { recursive: true })
 
   const sections = []
-  let left = MAX_FILES, skipped = 0
+  let left = MAX_FILES, skipped = 0, shown = 0
   const folders = (await children(root, headers)).filter((f) => f.mimeType === FOLDER).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
   for (const folder of folders) {
-    const files = (await children(folder.id, headers)).filter((f) => f.mimeType.startsWith('image/') && f.mimeType !== 'image/svg+xml').slice(0, left)
+    const files = (await children(folder.id, headers)).filter((f) => isVideo(f) || (f.mimeType.startsWith('image/') && f.mimeType !== 'image/svg+xml')).slice(0, left)
     left -= files.length
     const done = new Array(files.length)
     let next = 0
-    await Promise.all(Array.from({ length: 4 }, async () => { while (next < files.length) { const i = next++; done[i] = await picture(files[i], headers) } }))
+    await Promise.all(Array.from({ length: 4 }, async () => { while (next < files.length) { const i = next++; done[i] = await (isVideo(files[i]) ? video : picture)(files[i], headers) } }))
     const pictures = done.filter(Boolean)
-    skipped += files.length - pictures.length
+    skipped += done.filter((d) => d === null).length; shown += pictures.length
     // "1 Paintings" sorts first and shows as "Paintings".
     if (pictures.length) sections.push({ name: folder.name.replace(/^\d+[\s.)_-]+/, '').trim() || folder.name, pictures })
   }
   await writeFile(LIST, JSON.stringify(sections))
-  console.log(`Gallery: ${sections.length} sections, ${MAX_FILES - left - skipped} pictures${skipped ? `, ${skipped} skipped (could not be read)` : ''}.`)
+  await tidy()
+  console.log(`Gallery: ${sections.length} sections, ${shown - films.ok} pictures, ${films.ok} videos${skipped ? `, ${skipped} skipped (could not be read)` : ''}.`)
   if (sections.length) console.log(`Dates: ${dated.camera} from the camera, ${dated.name} from the file name, ${dated.drive} from Drive.`)
-  if (!sections.length) console.log('::warning::No pictures found. Put them in subfolders of the shared folder, such as Paintings.')
-  if (!left) console.log(`::warning::Stopped at ${MAX_FILES} pictures.`)
+  if (films.ok) console.log(`Videos: ${Math.round(films.bytes / 1e6)} MB${films.cut ? `, ${films.cut} cut to the first ${LONGEST / 60} minutes` : ''}.`)
+  if (films.later) console.log(`::warning::${films.later} videos are left for the next run, to keep this one short.`)
+  if (films.full) console.log(`::warning::${films.full} videos left out: together they are too big for GitHub Pages.`)
+  if (!sections.length) console.log('::warning::No pictures or videos found. Put them in subfolders of the shared folder, such as Paintings.')
+  if (!left) console.log(`::warning::Stopped at ${MAX_FILES} files.`)
 }
 
 if (process.argv[1]?.endsWith('drive.mjs')) {

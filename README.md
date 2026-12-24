@@ -47,7 +47,7 @@ First paragraph.
 
 ## Pictures from Google Drive
 
-`scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds the gallery. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order.
+`scripts/drive.mjs` runs in the deploy, every hour and on every push. It reads one private Drive folder through a read-only service account, makes small WebP copies without metadata, and adds the gallery. Each subfolder is a section, newest picture first. File name → title, Drive description → caption. Put a number first (`1 Paintings`) to choose the order. Videos work too: `scripts/video.mjs` converts each one once (at most 1280 px, first three minutes, 600 MB in all).
 
 Two repository secrets turn it on: `GDRIVE_LOGIN` (the line printed by `scripts/drive-setup.sh`) and `GDRIVE_FOLDER` (the folder's link). Without them the site builds with no gallery. No key is stored anywhere: Google trusts this repository's own GitHub token (Workload Identity Federation). The run logs are public, so the script prints counts only.
 
