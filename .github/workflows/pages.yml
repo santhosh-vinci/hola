@@ -35,7 +35,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Converted videos, so each is converted only once.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: kept
         with:
           path: .cache/video
@@ -47,7 +47,7 @@ jobs:
         env:
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
           GDRIVE_FOLDER: ${{ secrets.GDRIVE_FOLDER }}
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: steps.drive.outputs.videos && steps.kept.outputs.cache-matched-key != format('videos-{0}', steps.drive.outputs.videos)
         continue-on-error: true
         with:
